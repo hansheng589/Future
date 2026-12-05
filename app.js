@@ -513,11 +513,12 @@ function renderResults(c){
   const labels=['Masa Lalu','Masa Kini','Masa Depan'];
   $('#tarotRow').innerHTML=c.three.map((card,i)=>tarotCardHTML(card,labels[i])).join('');
   document.querySelectorAll('.tarot-card').forEach(el=>{
-    const flip=()=>el.classList.toggle('flipped');
+    const inner=el.querySelector('.tarot-inner');
+    const flip=()=>{ el.classList.toggle('flipped'); inner.style.transition=''; inner.style.transform=''; };
     el.addEventListener('click',flip);
     el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } });
-    el.addEventListener('mousemove',e=>{ const r=el.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-0.5, y=(e.clientY-r.top)/r.height-0.5; el.querySelector('.tarot-inner').style.transform=`rotateY(${el.classList.contains('flipped')?180:0}deg) rotateX(${-y*10}deg) rotateY(${x*12+(el.classList.contains('flipped')?180:0)}deg)`; });
-    el.addEventListener('mouseleave',()=>{ el.querySelector('.tarot-inner').style.transform=''; });
+    el.addEventListener('mousemove',e=>{ const r=el.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-0.5, y=(e.clientY-r.top)/r.height-0.5; const base=el.classList.contains('flipped')?180:0; inner.style.transition='transform .15s ease-out'; inner.style.transform=`rotateY(${base+x*12}deg) rotateX(${-y*10}deg)`; });
+    el.addEventListener('mouseleave',()=>{ inner.style.transition=''; inner.style.transform=''; });
   });
   setElementEffect(c.element.name);
   $('#results').classList.remove('hidden');
