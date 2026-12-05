@@ -530,7 +530,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     setNumber(n) { setNumber(n); },
     setWeton(neptu) { wetonGroup.userData.neptu = neptu; },
     setElement(slug) { setElement(slug); },
-    debug() { return { px: +px.toFixed(3), py: +py.toFixed(3), userRotY: +userRotY.toFixed(3), userRotX: +userRotX.toFixed(3), dragging, hovered: hovered ? hovered.kind : null }; }
+    debug() { const ag = activeGroup(); return { px: +px.toFixed(3), py: +py.toFixed(3), userRotY: +userRotY.toFixed(3), userRotX: +userRotX.toFixed(3), dragging, hovered: hovered ? hovered.kind : null, chapter, activeRotY: ag ? +ag.rotation.y.toFixed(3) : null }; }
   };
 
   /* ---------- Tahap 3 — Interaksi pointer: tilt kamera, seret-putar + inersia, hover, ketuk ---------- */
@@ -541,12 +541,13 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
   let dragging = false, dragMoved = 0, dragStartX = 0, dragStartY = 0, lastPX = 0, lastPY = 0, dragIs3D = false, dragDecided = false;
   let hovered = null;
   const activeGroup = () => ({ 0: floatCards, 1: skyGroup, 2: consGroup, 3: medalGroup, 4: wetonGroup, 5: elemGroup, 6: geoGroup, 7: cardGroup, 8: tableGroup, 9: floatCards }[chapter] || skyGroup);
+  /* Hanya mesh bab yang sedang tampil yang bisa di-hover/diketuk (mesh bab lain tak terlihat). */
   const heroMeshes = () => {
     const list = [];
-    if (cardMesh) list.push({ m: cardMesh, kind: "card7" });
-    tableCards.forEach((m) => list.push({ m, kind: "table", index: m.userData.tableIndex }));
-    if (medalCoin) list.push({ m: medalCoin, kind: "medal" });
-    floatCards.children.forEach((m, i) => list.push({ m, kind: "float", index: i }));
+    if (chapter === 7 && cardMesh) list.push({ m: cardMesh, kind: "card7" });
+    else if (chapter === 8) tableCards.forEach((m) => list.push({ m, kind: "table", index: m.userData.tableIndex }));
+    else if (chapter === 3 && medalCoin) list.push({ m: medalCoin, kind: "medal" });
+    else if (chapter === 0 || chapter === 9) floatCards.children.forEach((m, i) => list.push({ m, kind: "float", index: i }));
     return list;
   };
   const isInteractiveTarget = (el) => !!(el && el.closest && el.closest("a,button,input,select,textarea,.tarot-card,.field,.read-form"));

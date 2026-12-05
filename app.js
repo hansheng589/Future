@@ -769,7 +769,8 @@ if (typeof module !== "undefined" && module.exports) {
         const cs = getComputedStyle(document.getElementById("ch0") || document.body);
         const d3 = (window.FUTURE3D && window.FUTURE3D.debug) ? window.FUTURE3D.debug() : {};
         dbg.textContent = "hero --mx=" + cs.getPropertyValue("--mx") + " --my=" + cs.getPropertyValue("--my") + "\n" +
-          "3D px=" + (d3.px ?? "?") + " py=" + (d3.py ?? "?") + " rotY=" + (d3.userRotY ?? "?") + " rotX=" + (d3.userRotX ?? "?") + " drag=" + (d3.dragging ?? "?") + " hover=" + (d3.hovered ?? "?");
+          "3D px=" + (d3.px ?? "?") + " py=" + (d3.py ?? "?") + " rotY=" + (d3.userRotY ?? "?") + " rotX=" + (d3.userRotX ?? "?") + " drag=" + (d3.dragging ?? "?") + " hover=" + (d3.hovered ?? "?") + "\n" +
+          "bab=" + (d3.chapter ?? "?") + " rotasiKartu=" + (d3.activeRotY ?? "?");
       };
       upd(); setInterval(upd, 500);
     }
