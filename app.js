@@ -476,7 +476,7 @@ if (typeof module !== "undefined" && module.exports) {
       text($("nameTarotDetail"), t.nama + " milik elemen " + t.elemen + ", berkorespondensi dengan " + t.astrologi + ". Kata kunci: " + t.keywordsUpright + ". " + clamp(t.cinta, 240));
       const img = document.querySelector("#nameTarotCardImg");
       if (img) {
-        img.onerror = function(){ this.style.display = "none"; };
+        img.onerror = function(){ const f = this.closest("figure"); if (f) f.remove(); else this.style.display = "none"; };
         img.src = BASE + "assets/tarot/" + t.slug + ".webp";
         img.alt = "Kartu tarot " + t.nama + " (Rider–Waite–Smith 1909)";
         if (img.parentElement) img.parentElement.classList.remove("hidden");
@@ -750,6 +750,25 @@ if (typeof module !== "undefined" && module.exports) {
       } catch (e) { /* abaikan */ }
     }
     initHero();
+    /* Overlay diagnostik (?debug=1): tampilkan nilai kunci sebagai teks terlihat, diperbarui tiap 500 ms. */
+    if (new URLSearchParams(location.search).has("debug")) {
+      const dbg = document.createElement("div");
+      dbg.id = "debugOverlay";
+      dbg.style.cssText = "position:fixed;left:8px;top:8px;z-index:9999;background:rgba(0,0,0,.88);color:#0f0;font:12px/1.5 monospace;padding:10px 12px;border:1px solid #0f0;border-radius:8px;max-width:92vw;white-space:pre-wrap;pointer-events:none";
+      document.body.appendChild(dbg);
+      const upd = () => {
+        const nc = document.querySelector("#numoCards .numo-card");
+        const tc = document.querySelector("#tarotRow .tarot-card");
+        dbg.textContent =
+          "RM(reduced-motion)=" + RM.matches + "\n" +
+          "gsap=" + typeof window.gsap + " ScrollTrigger=" + typeof window.ScrollTrigger + " Lenis=" + typeof window.Lenis + "\n" +
+          "numoCards=" + document.querySelectorAll("#numoCards .numo-card").length +
+          (nc ? " --d=" + nc.style.getPropertyValue("--d") + " delay=" + getComputedStyle(nc).transitionDelay + " in=" + nc.classList.contains("in") + " transition=" + nc.style.transition : "") + "\n" +
+          "tarotCards=" + document.querySelectorAll("#tarotRow .tarot-card").length +
+          (tc ? " --d=" + tc.style.getPropertyValue("--d") + " delay=" + getComputedStyle(tc).transitionDelay + " in=" + tc.classList.contains("in") + " transition=" + tc.style.transition : "");
+      };
+      upd(); setInterval(upd, 500);
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
