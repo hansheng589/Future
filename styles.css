@@ -53,7 +53,7 @@ main{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 20px}
   .chapter{padding:88px 0}
 }
 .topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
-  padding:max(14px,env(safe-area-inset-top)) 20px 14px;background:linear-gradient(180deg,rgba(7,8,15,.85),transparent)}
+  padding:max(14px,env(safe-area-inset-top)) 20px 14px;background:rgba(7,8,15,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .brand{font-size:1.5rem;letter-spacing:.34em;color:var(--gold-bright);text-decoration:none}
 .brand-star{color:var(--gold);font-size:1rem;letter-spacing:0;margin-left:.18em}
 .top-links{display:flex;gap:10px;align-items:center}
@@ -71,7 +71,7 @@ main{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 20px}
 .foot a{color:var(--gold)}
 
 /* ---------- Animasi reveal ---------- */
-.reveal{opacity:0;transform:translateY(26px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease);transition-delay:var(--d,0ms)}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 
@@ -139,8 +139,12 @@ input[type=date]{color-scheme:dark}
 /* ---------- Bab 1 — surat ---------- */
 .big-name{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,7vw,4rem);color:var(--gold-bright);margin-bottom:6px}
 .meta{color:var(--muted);font-size:.9rem;margin-bottom:18px}
-.surat{max-width:62ch;border-left:2px solid var(--gold);padding:6px 0 6px 22px}
-.synthesis-text{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(1.05rem,2.4vw,1.3rem);white-space:pre-line}
+.surat{max-width:760px;margin:0 auto;background:rgba(13,16,32,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(212,175,106,.3);border-radius:20px;padding:34px 36px 28px;box-shadow:0 30px 70px -30px rgba(212,175,106,.35)}
+.surat::before,.surat::after{content:"✦";display:block;text-align:center;color:var(--gold);font-size:1rem;letter-spacing:.5em}
+.surat::before{margin-bottom:20px}
+.surat::after{margin-top:24px}
+.synthesis-text{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.15rem;line-height:1.8;white-space:pre-line;max-width:62ch;margin:0 auto}
+.synthesis-meta{max-width:62ch;margin:16px auto 0}
 .synthesis-text::first-letter{font-size:2.9em;float:left;line-height:.82;padding:6px 10px 0 0;color:var(--gold)}
 .synthesis-meta{margin-top:16px;color:var(--gold-deep);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
 .effect-chip{margin-top:22px;font-size:.86rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 18px;display:inline-block;max-width:100%}
@@ -157,6 +161,16 @@ input[type=date]{color-scheme:dark}
 @media (max-width:640px){.panel{flex-direction:column;gap:16px}.panel-icon{width:64px;height:64px;font-size:2rem}}
 .link-gold{color:var(--gold-bright);text-decoration:none;border-bottom:1px solid var(--gold-deep);transition:all var(--t) var(--ease);font-size:.9rem}
 .link-gold:hover{color:var(--gold);border-color:var(--gold-bright)}
+.panel--zodiak .panel-icon{position:relative;background-image:radial-gradient(circle at 28% 26%,#f2dfa7 3px,transparent 3.5px),radial-gradient(circle at 72% 34%,#d4af6a 3px,transparent 3.5px),radial-gradient(circle at 62% 72%,#f2dfa7 2.5px,transparent 3px),radial-gradient(circle at 34% 70%,#d4af6a 2.5px,transparent 3px);outline:1px solid rgba(212,175,106,.35);outline-offset:5px}
+.panel--zodiak .panel-icon::before,.panel--zodiak .panel-icon::after{content:"✦";position:absolute;color:var(--gold-bright);text-shadow:0 0 10px rgba(242,223,167,.9);pointer-events:none}
+.panel--zodiak .panel-icon::before{top:7px;right:11px;font-size:.9rem}
+.panel--zodiak .panel-icon::after{bottom:9px;left:11px;font-size:.7rem}
+.panel--shio .panel-icon{background:linear-gradient(135deg,var(--gold-bright),var(--gold) 60%,var(--gold-deep));color:#1a1206;border-color:var(--gold-bright);text-shadow:none}
+.panel--weton{background-image:repeating-linear-gradient(45deg,rgba(212,175,106,.05) 0 8px,transparent 8px 16px)}
+.panel--weton .panel-icon{border-style:double;border-width:3px}
+.panel--elemen{border-left:3px solid var(--element-glow)}
+.panel--elemen .panel-icon{border-color:var(--element-glow);box-shadow:0 0 34px -4px var(--element-glow),inset 0 0 18px rgba(212,175,106,.15)}
+.panel--tarot{border-color:rgba(212,175,106,.5);box-shadow:0 24px 60px -28px rgba(212,175,106,.4)}
 .panel-tarot{align-items:center}
 .name-tarot-frame{flex:0 0 auto;width:min(250px,60vw)}
 .name-tarot-frame img{width:100%;height:auto;border-radius:12px;border:1px solid var(--gold);
@@ -164,8 +178,9 @@ input[type=date]{color-scheme:dark}
 
 /* ---------- Bab 6 — numerologi ---------- */
 .numo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:24px 0}
-.numo-card{border:1px solid var(--line);border-radius:14px;padding:22px;background:rgba(13,16,32,.42)}
-.numo-num{font-family:'Cormorant Garamond',serif;font-size:3rem;line-height:1;color:var(--gold-bright);position:relative;width:max-content}
+.numo-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;padding:22px;background:rgba(13,16,32,.42)}
+.numo-card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7}
+.numo-num{font-family:'Cormorant Garamond',serif;font-size:3.4rem;line-height:1;color:var(--gold-bright);position:relative;width:max-content}
 .master-tag{display:inline-block;font-family:'Plus Jakarta Sans',sans-serif;font-size:.6rem;letter-spacing:.16em;
   color:var(--element-glow);border:1px solid currentColor;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle;text-transform:uppercase}
 .numo-label{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:10px 0 8px}

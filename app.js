@@ -366,8 +366,10 @@ if (typeof module !== "undefined" && module.exports) {
         if (el.dataset.gs === "1") return;
         el.dataset.gs = "1";
         el.style.transition = "none"; // GSAP yang menganimasikan; transisi CSS dimatikan agar tidak dobel
+        // Jeda berjenjang (--d) ikut dipakai GSAP — tanpanya semua kartu muncul serentak.
+        const dMs = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
         window.gsap.fromTo(el, { opacity: 0, y: 26 }, {
-          opacity: 1, y: 0, duration: 0.7, ease: "power2.out",
+          opacity: 1, y: 0, duration: 0.7, ease: "power2.out", delay: dMs / 1000,
           scrollTrigger: { trigger: el, start: "top 88%", once: true },
           onComplete: () => el.classList.add("in")
         });
@@ -474,7 +476,7 @@ if (typeof module !== "undefined" && module.exports) {
       text($("nameTarotDetail"), t.nama + " milik elemen " + t.elemen + ", berkorespondensi dengan " + t.astrologi + ". Kata kunci: " + t.keywordsUpright + ". " + clamp(t.cinta, 240));
       const img = document.querySelector("#nameTarotCardImg");
       if (img) {
-        img.onerror = function(){ this.style.display = "none"; };
+        img.onerror = function(){ const f = this.closest("figure"); if (f) f.remove(); else this.style.display = "none"; };
         img.src = BASE + "assets/tarot/" + t.slug + ".webp";
         img.alt = "Kartu tarot " + t.nama + " (Rider–Waite–Smith 1909)";
         if (img.parentElement) img.parentElement.classList.remove("hidden");
@@ -497,7 +499,7 @@ if (typeof module !== "undefined" && module.exports) {
     ];
     const fn = (DATA.numerologi || []).find(x => x.angka === n.destiny);
     text(nameEl, n.destiny + (isMaster(n.destiny) ? " — Master Number" : "") + " · " + (fn ? fn.nama.replace(/ \(.*\)/, "") : ""));
-    text(descEl, fn ? fn.sebagaiDestiny : "");
+    text(descEl, fn ? fn.makna : "");
     const detail = posMeta.slice(1).map(p => {
       const v = n[p.key];
       const d = (DATA.numerologi || []).find(x => x.angka === v);
@@ -505,10 +507,10 @@ if (typeof module !== "undefined" && module.exports) {
     }).join(" ");
     text(detailEl, detail);
     if (container) {
-      container.innerHTML = posMeta.map(p => {
+      container.innerHTML = posMeta.map((p, i) => {
         const v = n[p.key];
         const d = (DATA.numerologi || []).find(x => x.angka === v);
-        return '<div class="numo-card reveal"><div class="numo-num" aria-hidden="true">' + v + (isMaster(v) ? '<span class="master-tag">master</span>' : "") + '</div><div class="numo-label">' + esc(p.label) + '</div><p class="numo-txt">' + esc(clamp(d ? d[p.posisi] : "", 300)) + '</p></div>';
+        return '<div class="numo-card reveal" style="--d:' + (160 + i * 400) + 'ms"><div class="numo-num" aria-hidden="true">' + v + (isMaster(v) ? '<span class="master-tag">master</span>' : "") + '</div><div class="numo-label">' + esc(p.label) + '</div><p class="numo-txt">' + esc(clamp(d ? d[p.posisi] : "", 300)) + '</p></div>';
       }).join("");
     }
     setLink("numoLink", "/numerologi/", "Buka ensiklopedia Numerologi →");
@@ -535,10 +537,11 @@ if (typeof module !== "undefined" && module.exports) {
     const row = $("tarotRow");
     if (!row || !three || !three.length) return;
     row.innerHTML = "";
-    three.forEach((p) => {
+    three.forEach((p, idx) => {
       const posisiTeks = p.card[p.posisiKey] || p.card.makna;
       const card = document.createElement("article");
       card.className = "tarot-card reveal";
+      card.style.setProperty("--d", (160 + idx * 400) + "ms");
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");
       card.setAttribute("aria-label", "Kartu " + p.posisi + ": " + p.card.nama + (p.reversed ? " (terbalik)" : "") + ". Aktifkan untuk membalik.");

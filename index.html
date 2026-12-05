@@ -99,22 +99,22 @@
 
     <!-- BAB 1 — SINTESIS -->
     <section class="chapter" id="ch1" data-chapter="1">
-      <p class="kicker reveal">Bab Satu</p>
-      <h2 class="reveal">Surat untukmu</h2>
-      <p id="resultName" class="big-name reveal">—</p>
-      <p id="resultMeta" class="meta reveal">—</p>
-      <div class="surat reveal">
+      <p class="kicker reveal" style="--d:0ms">Bab Satu</p>
+      <h2 class="reveal" style="--d:80ms">Surat untukmu</h2>
+      <p id="resultName" class="big-name reveal" style="--d:160ms">—</p>
+      <p id="resultMeta" class="meta reveal" style="--d:240ms">—</p>
+      <div class="surat reveal" style="--d:320ms">
         <p id="synthesisText" class="synthesis-text">Pembacaanmu akan muncul di sini.</p>
         <p id="synthesisMeta" class="synthesis-meta">—</p>
       </div>
-      <p class="effect-chip reveal"><span id="effectLabel">—</span> — <span id="effectDesc">—</span></p>
+      <p class="effect-chip reveal" style="--d:400ms"><span id="effectLabel">—</span> — <span id="effectDesc">—</span></p>
     </section>
 
     <!-- BAB 2 — ZODIAK -->
     <section class="chapter" id="ch2" data-chapter="2">
-      <p class="kicker reveal">Bab Dua</p>
-      <h2 class="reveal">Zodiakmu</h2>
-      <div class="panel reveal">
+      <p class="kicker reveal" style="--d:0ms">Bab Dua</p>
+      <h2 class="reveal" style="--d:80ms">Zodiakmu</h2>
+      <div class="panel panel--zodiak reveal" style="--d:160ms">
         <div class="panel-icon" id="zodiacIcon" aria-hidden="true">—</div>
         <div>
           <h3 id="zodiacName">—</h3>
@@ -127,9 +127,9 @@
 
     <!-- BAB 3 — SHIO -->
     <section class="chapter" id="ch3" data-chapter="3">
-      <p class="kicker reveal">Bab Tiga</p>
-      <h2 class="reveal">Shiomu</h2>
-      <div class="panel reveal">
+      <p class="kicker reveal" style="--d:0ms">Bab Tiga</p>
+      <h2 class="reveal" style="--d:80ms">Shiomu</h2>
+      <div class="panel panel--shio reveal" style="--d:160ms">
         <div class="panel-icon" id="shioIcon" aria-hidden="true">—</div>
         <div>
           <h3 id="shioName">—</h3>
@@ -142,9 +142,9 @@
 
     <!-- BAB 4 — WETON -->
     <section class="chapter" id="ch4" data-chapter="4">
-      <p class="kicker reveal">Bab Empat</p>
-      <h2 class="reveal">Wetonmu</h2>
-      <div class="panel reveal">
+      <p class="kicker reveal" style="--d:0ms">Bab Empat</p>
+      <h2 class="reveal" style="--d:80ms">Wetonmu</h2>
+      <div class="panel panel--weton reveal" style="--d:160ms">
         <div class="panel-icon" id="wetonIcon" aria-hidden="true">⌾</div>
         <div>
           <h3 id="wetonName">—</h3>
@@ -157,9 +157,9 @@
 
     <!-- BAB 5 — ELEMEN -->
     <section class="chapter" id="ch5" data-chapter="5">
-      <p class="kicker reveal">Bab Lima</p>
-      <h2 class="reveal">Elemenmu</h2>
-      <div class="panel reveal">
+      <p class="kicker reveal" style="--d:0ms">Bab Lima</p>
+      <h2 class="reveal" style="--d:80ms">Elemenmu</h2>
+      <div class="panel panel--elemen reveal" style="--d:160ms">
         <div class="panel-icon" id="elementIcon" aria-hidden="true">—</div>
         <div>
           <h3 id="elementName">—</h3>
@@ -172,22 +172,22 @@
 
     <!-- BAB 6 — NUMEROLOGI -->
     <section class="chapter" id="ch6" data-chapter="6">
-      <p class="kicker reveal">Bab Enam</p>
-      <h2 class="reveal">Numerologi namamu</h2>
-      <p class="reveal"><strong id="numoName">—</strong></p>
-      <p id="numoDesc" class="reveal">—</p>
-      <div id="numoCards" class="numo-grid reveal"></div>
-      <p id="numoDetail" class="reveal numo-detail">—</p>
-      <a id="numoLink" class="link-gold reveal" href="numerologi/index.html">Buka ensiklopedia →</a>
+      <p class="kicker reveal" style="--d:0ms">Bab Enam</p>
+      <h2 class="reveal" style="--d:80ms">Numerologi namamu</h2>
+      <p class="reveal" style="--d:160ms"><strong id="numoName">—</strong></p>
+      <p id="numoDesc" class="reveal" style="--d:240ms">—</p>
+      <div id="numoCards" class="numo-grid"></div>
+      <p id="numoDetail" class="reveal numo-detail" style="--d:1140ms">—</p>
+      <a id="numoLink" class="link-gold reveal" style="--d:1220ms" href="numerologi/index.html">Buka ensiklopedia →</a>
     </section>
 
     <!-- BAB 7 — TAROT NAMA -->
     <section class="chapter" id="ch7" data-chapter="7">
-      <p class="kicker reveal">Bab Tujuh</p>
-      <h2 class="reveal">Kartu namamu</h2>
-      <div class="panel panel-tarot reveal">
+      <p class="kicker reveal" style="--d:0ms">Bab Tujuh</p>
+      <h2 class="reveal" style="--d:80ms">Kartu namamu</h2>
+      <div class="panel panel-tarot panel--tarot reveal" style="--d:160ms">
         <figure class="name-tarot-frame hidden">
-          <img onerror="this.remove()" id="nameTarotCardImg" src="assets/tarot/the-fool.webp" width="600" height="1040" alt="Kartu tarot" loading="lazy" decoding="async">
+          <img onerror="this.closest('figure').remove()" id="nameTarotCardImg" src="assets/tarot/the-fool.webp" width="600" height="1040" alt="Kartu tarot" loading="lazy" decoding="async">
         </figure>
         <div>
           <h3 id="nameTarotName">—</h3>
@@ -200,18 +200,18 @@
 
     <!-- BAB 8 — TAROT 3 KARTU -->
     <section class="chapter" id="ch8" data-chapter="8">
-      <p class="kicker reveal">Bab Delapan</p>
-      <h2 class="reveal">Masa lalu · Kini · Depan</h2>
-      <div id="tarotRow" class="tarot-row reveal"></div>
-      <p id="tarotBridge" class="reveal bridge-text">—</p>
+      <p class="kicker reveal" style="--d:0ms">Bab Delapan</p>
+      <h2 class="reveal" style="--d:80ms">Masa lalu · Kini · Depan</h2>
+      <div id="tarotRow" class="tarot-row"></div>
+      <p id="tarotBridge" class="reveal bridge-text" style="--d:1140ms">—</p>
     </section>
 
     <!-- BAB 9 — PENUTUP -->
     <section class="chapter chapter-end" id="ch9" data-chapter="9">
-      <p class="kicker reveal">Bab Sembilan</p>
-      <h2 class="reveal">Cerita ini milikmu</h2>
-      <p class="reveal">Salin ringkasan pembacaanmu, coba nama lain, atau telusuri ensiklopedia: <a class="link-gold" href="zodiak/index.html">zodiak</a>, <a class="link-gold" href="shio/index.html">shio</a>, <a class="link-gold" href="tarot/index.html">tarot 78 kartu</a>, <a class="link-gold" href="weton/index.html">weton</a>, <a class="link-gold" href="elemen/index.html">elemen</a>, <a class="link-gold" href="numerologi/index.html">numerologi</a>.</p>
-      <div class="end-actions reveal">
+      <p class="kicker reveal" style="--d:0ms">Bab Sembilan</p>
+      <h2 class="reveal" style="--d:80ms">Cerita ini milikmu</h2>
+      <p class="reveal" style="--d:160ms">Salin ringkasan pembacaanmu, coba nama lain, atau telusuri ensiklopedia: <a class="link-gold" href="zodiak/index.html">zodiak</a>, <a class="link-gold" href="shio/index.html">shio</a>, <a class="link-gold" href="tarot/index.html">tarot 78 kartu</a>, <a class="link-gold" href="weton/index.html">weton</a>, <a class="link-gold" href="elemen/index.html">elemen</a>, <a class="link-gold" href="numerologi/index.html">numerologi</a>.</p>
+      <div class="end-actions reveal" style="--d:240ms">
         <button id="shareBtn" class="btn-gold" type="button">Salin ringkasan</button>
         <button id="againBtn" class="btn-ghost" type="button">Baca nama lain</button>
       </div>

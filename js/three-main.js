@@ -192,6 +192,19 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     cx.strokeStyle = "rgba(255,255,255,.25)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(-26, 0); cx.lineTo(26, 0); cx.stroke();
     return new THREE.CanvasTexture(cv);
   })();
+  /* Tekstur punggung kartu prosedural — dipakai kartu 3D kalau gambar webp belum ada di repo,
+     supaya kartu tidak jadi kotak hitam polos. Kalau webp berhasil dimuat, tekstur asli menggantikannya. */
+  const cardBackTex = (() => {
+    const cv = document.createElement("canvas"); cv.width = 300; cv.height = 520;
+    const cx = cv.getContext("2d");
+    cx.fillStyle = "#0a0c18"; cx.fillRect(0, 0, 300, 520);
+    cx.strokeStyle = "rgba(212,175,106,.9)"; cx.lineWidth = 4; cx.strokeRect(14, 14, 272, 492);
+    cx.strokeStyle = "rgba(212,175,106,.45)"; cx.lineWidth = 1.5; cx.strokeRect(26, 26, 248, 468);
+    cx.fillStyle = "#d4af6a"; cx.font = "120px serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.shadowColor = "rgba(212,175,106,.8)"; cx.shadowBlur = 24; cx.fillText("✦", 150, 250); cx.shadowBlur = 0;
+    cx.font = "34px serif"; cx.fillText("✦", 52, 62); cx.fillText("✦", 248, 62); cx.fillText("✦", 52, 458); cx.fillText("✦", 248, 458);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  })();
   const shadowTex = (() => {
     const cv = document.createElement("canvas"); cv.width = cv.height = 128;
     const g = cv.getContext("2d").createRadialGradient(64, 64, 6, 64, 64, 62);
@@ -447,9 +460,8 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     if (cardGlow) cardGroup.remove(cardGlow);
     const fIdx = foilMats.indexOf(cardFoilMat);
     if (fIdx >= 0) foilMats.splice(fIdx, 1); // material foil kartu lama berhenti diperbarui
-    const tex = new THREE.TextureLoader().load(ASSET_BASE + slug + ".webp");
-    tex.colorSpace = THREE.SRGBColorSpace;
-    cardFoilMat = foilMaterial(tex);
+    cardFoilMat = foilMaterial(cardBackTex);
+    new THREE.TextureLoader().load(ASSET_BASE + slug + ".webp", (t2) => { t2.colorSpace = THREE.SRGBColorSpace; cardFoilMat.uniforms.map.value = t2; });
     foilMats.push(cardFoilMat);
     const back = new THREE.MeshStandardMaterial({ color: 0x9a7b3c, metalness: 0.9, roughness: 0.35, envMapIntensity: 1.2 });
     const g = new THREE.BoxGeometry(21, 36.4, 0.4);
@@ -472,10 +484,9 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     table.rotation.x = -Math.PI / 2.35; table.position.set(0, -46, -130);
     tableGroup.add(table);
     for (let i = 0; i < 3; i++) {
-      const tex = new THREE.TextureLoader().load(ASSET_BASE + "wands-0" + (i + 2) + ".webp");
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const foil = foilMaterial(tex);
+      const foil = foilMaterial(cardBackTex);
       foil.uniforms.uFade.value = 1;
+      new THREE.TextureLoader().load(ASSET_BASE + "wands-0" + (i + 2) + ".webp", (t2) => { t2.colorSpace = THREE.SRGBColorSpace; foil.uniforms.map.value = t2; });
       foilMats.push(foil);
       const backMat = new THREE.MeshStandardMaterial({ color: 0x6b5426, metalness: 0.8, roughness: 0.4, envMapIntensity: 1 });
       const c = new THREE.Mesh(new THREE.BoxGeometry(26, 45, 0.4), [goldEdgeMat, goldEdgeMat, goldEdgeMat, goldEdgeMat, foil, backMat]);
