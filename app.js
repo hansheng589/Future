@@ -757,15 +757,12 @@ if (typeof module !== "undefined" && module.exports) {
       dbg.style.cssText = "position:fixed;left:8px;top:8px;z-index:9999;background:rgba(0,0,0,.88);color:#0f0;font:12px/1.5 monospace;padding:10px 12px;border:1px solid #0f0;border-radius:8px;max-width:92vw;white-space:pre-wrap;pointer-events:none";
       document.body.appendChild(dbg);
       const upd = () => {
-        const nc = document.querySelector("#numoCards .numo-card");
-        const tc = document.querySelector("#tarotRow .tarot-card");
+        const cards = (sel) => Array.from(document.querySelectorAll(sel)).map((c) => "--d=" + c.style.getPropertyValue("--d") + " in=" + c.classList.contains("in") + " op=" + (c.style.opacity || getComputedStyle(c).opacity)).join(" | ");
         dbg.textContent =
           "RM(reduced-motion)=" + RM.matches + "\n" +
           "gsap=" + typeof window.gsap + " ScrollTrigger=" + typeof window.ScrollTrigger + " Lenis=" + typeof window.Lenis + "\n" +
-          "numoCards=" + document.querySelectorAll("#numoCards .numo-card").length +
-          (nc ? " --d=" + nc.style.getPropertyValue("--d") + " delay=" + getComputedStyle(nc).transitionDelay + " in=" + nc.classList.contains("in") + " transition=" + nc.style.transition : "") + "\n" +
-          "tarotCards=" + document.querySelectorAll("#tarotRow .tarot-card").length +
-          (tc ? " --d=" + tc.style.getPropertyValue("--d") + " delay=" + getComputedStyle(tc).transitionDelay + " in=" + tc.classList.contains("in") + " transition=" + tc.style.transition : "");
+          "numo: " + cards("#numoCards .numo-card") + "\n" +
+          "tarot: " + cards("#tarotRow .tarot-card");
       };
       upd(); setInterval(upd, 500);
     }
