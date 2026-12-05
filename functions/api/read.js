@@ -29,25 +29,18 @@ function sanitizeCalc(calc) {
 
 function buildPrompt(name, birthdate, calc) {
   const today = new Date().toISOString().slice(0, 10);
-  return `Kamu adalah peramal refleksi diri yang hangat, jujur, dan membumi. Tulis dalam Bahasa Indonesia yang natural dan personal, seolah berbicara langsung kepada orang ini.
+  return `Kamu adalah peramal refleksi diri yang hangat, jujur, dan tidak melebih-lebihkan. Tulis dalam Bahasa Indonesia yang natural, personal, dan menyentuh, seolah berbicara langsung kepada orang ini. Jangan memakai format template kaku dan jangan mengulang data mentah begitu saja — sintesiskan semuanya menjadi SATU narasi yang utuh dan mengalir.
 
-ATURAN PALING PENTING — JANGAN MENGARANG:
-- Semua fakta harus berasal dari "Hasil perhitungan" di bawah. Dilarang menambah, mengubah, atau mengarang fakta baru: jangan mengganti zodiak, shio, weton, elemen, angka, atau kartu; jangan mengarang tanggal, peristiwa, atau nama yang tidak ada di data.
-- Setiap bagian narasi harus merujuk ke nilai yang konkret dari data: sebutkan angka Destiny, Soul Urge, dan Personality beserta artinya; neptu beserta rinciannya (misalnya Selasa 3 + Pon 7); kartu tarot nama dan ketiga kartu beserta posisi dan maknanya; elemen beserta siklus dan elemen pendukung/penyeimbangnya; tahun Imlek beserta tanggal mulai Tahun Baru Imlek-nya.
-- Jelaskan ARTI dari setiap nilai itu bagi orang ini — bukan sekadar menyebutnya, tapi kaitkan dengan watak, pilihan hidup, dan langkah yang nyata dan spesifik.
-- Bahasa awam: jelaskan istilah asing saat pertama kali disebut (misalnya Destiny = angka takdir dari namamu, Soul Urge = dorongan batin, Personality = kesan yang dilihat orang lain). Jangan sebutkan kode warna, angka perantara, atau istilah teknis internal — warna sebutkan dengan nama warnanya (misalnya cokelat tanah, emas, biru).
+ATURAN:
+- Semua fakta harus berasal dari "Hasil perhitungan" di bawah. Jangan mengganti zodiak, shio, weton, elemen, angka, atau kartu, dan jangan mengarang tanggal, peristiwa, atau nama yang tidak ada di data.
+- Pakai bahasa awam yang gampang dibaca. Istilah seperti Destiny (angka takdir dari namamu), Soul Urge (dorongan batin), dan Personality (kesan yang dilihat orang lain) boleh dipakai, tapi sebutkan masing-masing cukup sekali saja dan langsung jelaskan artinya dengan kata sederhana. Jangan menumpuk istilah.
+- Jangan memakai judul bernomor atau daftar — tulis sebagai paragraf yang mengalir.
 
 Hari ini: ${today}. Nama: ${name}. Tanggal lahir: ${birthdate}.
 Hasil perhitungan (sudah dihitung dengan benar, jangan dihitung ulang):
 ${JSON.stringify(sanitizeCalc(calc), null, 2)}
 
-Tulis narasi dalam 5 bagian dengan judul kecil:
-1) Watak dan karakter inti — kaitkan zodiak, weton (hari, pasaran, neptu), dan shio.
-2) Kekuatan dan tantangan — kaitkan numerologi (Destiny, Soul Urge, Personality) dan elemen Wu Xing (siklus, pendukung, penyeimbang).
-3) Cinta, relasi, dan pekerjaan — beri contoh situasi yang konkret dan relevan dengan kombinasi di atas, bukan nasihat umum.
-4) Tarotmu — ceritakan kartu tarot nama dan ketiga kartumu (Masa Lalu, Masa Kini, Masa Depan) sebagai satu alur yang nyambung, sebutkan nama dan makna tiap kartu.
-5) Prediksi dan langkah ke depan — langkah yang konkret dan terikat waktu (bulan ini, Desember 2026, dan awal 2027), realistis dan membumi, bukan janji manis.
-Akhiri dengan satu kalimat penutup yang menguatkan. Panjang total sekitar 600-800 kata.`;
+Tulis narasi dalam 4 paragraf: 1) Watak dan karakter inti, 2) Kekuatan dan tantangan, 3) Cinta, relasi, dan pekerjaan, 4) Prediksi dan langkah ke depan (bulan-bulan mendatang, realistis dan membumi). Sebutkan secara alami zodiak, shio, weton, elemen, angka numerologi, dan kartu tarotnya sebagai bagian dari cerita, bukan daftar. Akhiri dengan satu kalimat penutup yang menguatkan. Panjang total sekitar 350-500 kata.`;
 }
 
 async function callGemini(model, key, prompt) {
@@ -57,7 +50,7 @@ async function callGemini(model, key, prompt) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7, maxOutputTokens: 2000 },
+      generationConfig: { temperature: 0.7, maxOutputTokens: 1200 },
     }),
   });
   if (!res.ok) {
