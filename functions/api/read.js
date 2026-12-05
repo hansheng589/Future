@@ -1,90 +1,95 @@
-/* Cloudflare Pages Function: POST /api/read
-   Membaca key HANYA dari env GEMINI_API_KEYS (comma-separated, dari Cloudflare secret).
-   Key tidak pernah di-log atau di-return. Rotasi key jika 429/503/5xx.
-   Model utama gemini-3.5-flash-lite, fallback gemini-3.5-flash, lalu gemini-flash-latest. */
-const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'];
+/* FUTURE — functions/api/read.js (Cloudflare Pages Function, ESM).
+   POST /api/read — minta Gemini merangkai narasi pembacaan.
+   Kunci API HANYA dari environment GEMINI_API_KEYS (comma-separated). */
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"]; // DIPERBAIKI untuk trial: model 2.5/2.0/1.5 sudah tidak tersedia untuk pengguna baru (404), diganti model yang terbukti jalan di situs live. Sisa file ini tidak diubah.
+let lastKeyIndex = 0;
 
-function buildFallback(calc) {
-  if (!calc) return 'Hasil kalkulator tersedia di halaman ini.';
-  const n = calc.nums || {};
-  const t = (calc.three || []).map((x) => x.name).join(', ');
-  const parts = [
-    `${calc.name || ''}, angka destiny namamu ${n.destiny ?? '—'}, zodiak ${calc.zodiac?.name || '—'}, shio ${calc.shio?.animal || ''} ${calc.shio?.element || ''}, weton ${calc.weton?.name || ''} (neptu ${calc.weton?.neptu ?? '—'}), elemen ${calc.element?.name || '—'}.`,
-    `Kartu tarot namamu ${calc.tarot?.major?.name || '—'} dan tiga kartumu: ${t}.`,
-    'Watakmu terbentuk dari kombinasi ketekunan elemenmu dan keberanian zodiakmu: mulai dari satu langkah kecil yang bisa diselesaikan minggu ini, jaga hubungan yang mendukungmu, dan berani menutup satu pintu agar pintu lain terbuka.',
-  ];
-  return parts.join('\n\n');
+function getKeys(env) {
+  const raw = (env && env.GEMINI_API_KEYS) || "";
+  return String(raw).split(",").map(s => s.trim()).filter(Boolean);
 }
 
-/* Bersihkan data sebelum dikirim ke Gemini: buang angka perantara dan kode warna
-   (angka mentah total/vow/cons dan hex seperti #d4a373) — itu langkah hitung internal,
-   bukan ramalan, dan Gemini sebelumnya salah mengartikannya sebagai "angka karmik". */
-const COLOR_NAMES = { Kayu: 'hijau', Api: 'oranye', Tanah: 'cokelat tanah', Logam: 'emas', Air: 'biru' };
-function sanitizeCalc(calc) {
-  const c = JSON.parse(JSON.stringify(calc || {}));
-  if (c.nums) delete c.nums.raw;
-  if (c.element) { c.element.warna = COLOR_NAMES[c.element.name] || ''; delete c.element.color; }
-  return c;
+function buildPrompt(d) {
+  return [
+    "Kamu penulis surat pembacaan diri untuk situs Indonesia bernama FUTURE. Tulis surat pembacaan berbahasa Indonesia yang hangat dan personal.",
+    "",
+    "ATURAN:",
+    "- Panjang 240–340 kata, 4–6 paragraf, mulai dengan menyapa nama panggilan.",
+    "- WAJIB menyebut dan mengaitkan data spesifik di bawah (zodiak, shio+elemen, weton+neptu, elemen Wu Xing, angka numerologi, kartu tarot).",
+    "- DILARANG kalimat generik seperti 'kamu orang yang unik' atau ramalan tak berdasar. Semua klaim harus diturunkan dari data.",
+    "- Bingkai sebagai tradisi dan bumbu refleksi diri, bukan vonis atau klaim ilmiah. Sekali saja sebut bahwa ini perspektif tradisi.",
+    "- Nada: hangat, jernih, dewasa; seperti sahabat yang menulis surat, bukan peramal panggung.",
+    "- Jangan pakai heading, list, tanda bintang, atau markdown. Hanya paragraf.",
+    "",
+    "DATA PEMBACAAN:",
+    "Nama: " + d.name,
+    "Tanggal lahir: " + d.birth,
+    d.zodiac ? "Zodiak: " + d.zodiac.nama + " (" + d.zodiac.elemen + ")" : "",
+    d.shio ? "Shio: " + d.shio.nama + " " + d.shio.elemen + (d.shio.kombinasi ? "; tafsir kombinasi: " + d.shio.kombinasi : "") : "",
+    d.weton ? "Weton Jawa: " + d.weton.hari + " " + d.weton.pasaran + ", neptu " + d.weton.neptu + (d.weton.watak ? "; watak: " + d.weton.watak : "") : "",
+    d.element ? "Elemen Feng Shui: " + d.element.nama : "",
+    d.numbers ? "Numerologi: Destiny " + d.numbers.destiny + ", Soul Urge " + d.numbers.soulUrge + ", Personality " + d.numbers.personality : "",
+    d.nameTarot ? "Kartu tarot nama: " + d.nameTarot.nama : "",
+    Array.isArray(d.three) && d.three.length
+      ? "Tarot 3 kartu: " + d.three.map(p => p.posisi + " = " + p.nama + (p.reversed ? " (terbalik)" : "") + " [" + p.keywords + "]").join("; ") : ""
+  ].filter(Boolean).join("\n");
 }
 
-function buildPrompt(name, birthdate, calc) {
-  const today = new Date().toISOString().slice(0, 10);
-  return `Kamu adalah peramal refleksi diri yang hangat, jujur, dan tidak melebih-lebihkan. Tulis dalam Bahasa Indonesia yang natural, personal, dan menyentuh, seolah berbicara langsung kepada orang ini. Jangan memakai format template kaku dan jangan mengulang data mentah begitu saja — sintesiskan semuanya menjadi SATU narasi yang utuh.
-
-Hari ini: ${today}. Nama: ${name}. Tanggal lahir: ${birthdate}.
-Hasil perhitungan (sudah dihitung dengan benar, jangan dihitung ulang):
-${JSON.stringify(sanitizeCalc(calc), null, 2)}
-
-Tulis narasi dalam 4-5 paragraf dengan judul kecil: 1) Watak dan karakter inti, 2) Kekuatan dan tantangan, 3) Cinta, relasi, dan pekerjaan, 4) Prediksi dan langkah ke depan (bulan-bulan mendatang, realistis dan membumi). Sebutkan secara alami zodiak, shio, weton, elemen, numerologi, dan kartu tarotnya sebagai bagian dari cerita, bukan daftar. Akhiri dengan satu kalimat penutup yang menguatkan. Panjang total sekitar 350-500 kata.`;
-}
-
-async function callGemini(model, key, prompt) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+async function callGemini(key, model, prompt) {
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key);
   const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.8, maxOutputTokens: 1200 },
-    }),
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.85, topP: 0.95, maxOutputTokens: 1400 }
+    })
   });
-  if (!res.ok) {
-    const err = new Error(`Gemini ${res.status}`);
-    err.status = res.status;
-    throw err;
-  }
-  const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
-  if (!text.trim()) throw Object.assign(new Error('Empty response'), { status: 502 });
-  return text.trim();
+  if (!res.ok) throw new Error("gemini " + res.status);
+  const json = await res.json();
+  const text = (((json.candidates || [])[0] || {}).content || {}).parts
+    ? json.candidates[0].content.parts.map(p => p.text || "").join("").trim()
+    : "";
+  if (text.length < 80) throw new Error("gemini kosong");
+  return text;
 }
 
-export async function onRequestPost(context) {
-  const { request, env } = context;
-  let body = {};
-  try { body = await request.json(); } catch { return Response.json({ synthesis: null, error: 'Body JSON tidak valid' }, { status: 400 }); }
-  const { name, birthdate, calc } = body;
-  if (!name || typeof name !== 'string' || name.trim().length < 2 || !birthdate) {
-    return Response.json({ synthesis: null, error: 'Nama dan tanggal lahir wajib diisi' }, { status: 400 });
+export const onRequestPost = async (context) => {
+  const keys = getKeys(context.env);
+  const headers = { "Content-Type": "application/json; charset=utf-8" };
+  if (!keys.length) {
+    return new Response(JSON.stringify({ ok: false, reason: "no-keys" }), { status: 503, headers });
   }
-  const rawKeys = (env.GEMINI_API_KEYS || '').split(',').map((k) => k.trim()).filter(Boolean);
-  const fallback = buildFallback(calc);
-  if (rawKeys.length === 0) {
-    return Response.json({ synthesis: null, fallback, error: 'AI tidak tersedia' }, { status: 503 });
+  let body;
+  try {
+    body = await context.request.json();
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, reason: "bad-json" }), { status: 400, headers });
   }
-  const prompt = buildPrompt(name.trim(), birthdate, calc || {});
-  let lastStatus = 0;
-  for (let ki = 0; ki < rawKeys.length; ki++) {
-    for (let mi = 0; mi < MODELS.length; mi++) {
+  if (!body || typeof body.name !== "string" || !/^[^<>]{2,64}$/.test(body.name)) {
+    return new Response(JSON.stringify({ ok: false, reason: "bad-name" }), { status: 400, headers });
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.birth || ""))) {
+    return new Response(JSON.stringify({ ok: false, reason: "bad-birth" }), { status: 400, headers });
+  }
+  const prompt = buildPrompt(body);
+  let lastErr = null;
+  for (let attempt = 0; attempt < Math.min(keys.length, 3); attempt++) {
+    const key = keys[(lastKeyIndex + attempt) % keys.length];
+    for (const model of MODELS) {
       try {
-        const synthesis = await callGemini(MODELS[mi], rawKeys[ki], prompt);
-        return Response.json({ synthesis, model: MODELS[mi], keyIndex: ki, fallbackUsed: mi > 0 });
+        const text = await callGemini(key, model, prompt);
+        lastKeyIndex = (lastKeyIndex + attempt + 1) % keys.length;
+        return new Response(JSON.stringify({ ok: true, text, model }), { status: 200, headers });
       } catch (e) {
-        lastStatus = e.status || 0;
-        const retryable = e.status === 429 || e.status === 503 || (e.status >= 500 && e.status < 600);
-        if (!retryable) break; // 400/401/403/404: key/model bermasalah, lanjut ke key berikutnya
+        lastErr = e;
       }
     }
   }
-  return Response.json({ synthesis: null, fallback, error: 'AI tidak tersedia', lastStatus }, { status: 503 });
-}
+  return new Response(JSON.stringify({ ok: false, reason: "all-keys-failed", error: String(lastErr && lastErr.message || lastErr) }), { status: 502, headers });
+};
+
+export const onRequest = async (context) => {
+  if (context.request.method === "POST") return onRequestPost(context);
+  return new Response(JSON.stringify({ ok: false, reason: "post-only" }), { status: 405, headers: { "Content-Type": "application/json" } });
+};

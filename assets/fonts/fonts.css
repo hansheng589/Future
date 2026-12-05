@@ -1,0 +1,23 @@
+/* Self-hosted variable fonts (latin subset), diunduh dari Google Fonts.
+   Cormorant Garamond & Plus Jakarta Sans — SIL Open Font License 1.1. */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('CormorantGaramond-VF.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('CormorantGaramond-ItalicVF.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('PlusJakartaSans-VF.woff2') format('woff2');
+}

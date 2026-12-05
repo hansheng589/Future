@@ -1,5 +1,10 @@
-/* GET /api/health — status tanpa pernah menampilkan nilai key. */
-export async function onRequestGet(context) {
-  const keys = (context.env.GEMINI_API_KEYS || '').split(',').map((k) => k.trim()).filter(Boolean);
-  return Response.json({ ok: true, hasKeys: keys.length > 0, keyCount: keys.length, model: 'gemini-3.5-flash-lite' });
-}
+/* FUTURE — functions/api/health.js (Cloudflare Pages Function, ESM).
+   GET /api/health → {ok:true, hasKeys, keyCount}. Kunci hanya dari env. */
+export const onRequestGet = async (context) => {
+  const raw = (context.env && context.env.GEMINI_API_KEYS) || "";
+  const keys = String(raw).split(",").map(s => s.trim()).filter(Boolean);
+  return new Response(
+    JSON.stringify({ ok: true, hasKeys: keys.length > 0, keyCount: keys.length }),
+    { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
+  );
+};
