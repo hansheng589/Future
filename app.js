@@ -523,15 +523,35 @@ function renderResults(c){
   $('#results').classList.remove('hidden');
   $('#results').scrollIntoView({behavior:'smooth'});
 }
+/* Render Markdown ringan dari Gemini jadi HTML yang rapi.
+   Aman: escape HTML dulu, baru format. Hanya ### judul, **tebal**, *miring*. */
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function inlineMd(s){
+  let t=escapeHtml(s);
+  t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  t=t.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+  return t;
+}
+function renderMarkdown(text){
+  return String(text||'').split(/\n\s*\n/).map((b)=>{
+    const lines=b.split('\n').map((l)=>l.trim()).filter(Boolean);
+    if(!lines.length) return '';
+    const h=lines[0].match(/^#{1,3}\s+(.*)$/);
+    if(h) return '<h4 class="md-h">'+inlineMd(h[1])+'</h4>'+(lines.length>1?'<p>'+lines.slice(1).map(inlineMd).join('<br>')+'</p>':'');
+    const boldOnly=lines[0].match(/^\*\*([^*]+)\*\*$/);
+    if(boldOnly&&lines.length===1) return '<h4 class="md-h">'+escapeHtml(boldOnly[1])+'</h4>';
+    return '<p>'+lines.map(inlineMd).join('<br>')+'</p>';
+  }).filter(Boolean).join('');
+}
 async function fetchSynthesis(c){
   const el=$('#synthesisText'), meta=$('#synthesisMeta');
-  el.textContent=deterministicSynthesis(c);
+  el.innerHTML=renderMarkdown(deterministicSynthesis(c));
   meta.textContent='Ringkasan deterministik dari kalkulator — meminta sintesis AI Gemini…';
   try{
     const res=await fetch('/api/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:c.name,birthdate:c.birthdate,calc:c})});
     const data=await res.json();
-    if(res.ok&&data.synthesis){ el.textContent=data.synthesis; meta.textContent=`Disintesis Gemini · model ${data.model||'—'}${data.fallbackUsed?' · (sebagian dari cadangan)':''}`; }
-    else if(data.fallback){ el.textContent=data.fallback; meta.textContent='AI tidak tersedia saat ini — menampilkan hasil kalkulator deterministik.'; }
+    if(res.ok&&data.synthesis){ el.innerHTML=renderMarkdown(data.synthesis); meta.textContent=`Disintesis Gemini · model ${data.model||'—'}${data.fallbackUsed?' · (sebagian dari cadangan)':''}`; }
+    else if(data.fallback){ el.innerHTML=renderMarkdown(data.fallback); meta.textContent='AI tidak tersedia saat ini — menampilkan hasil kalkulator deterministik.'; }
   }catch(e){ meta.textContent='AI tidak tersedia saat ini (offline) — menampilkan hasil kalkulator deterministik.'; }
 }
 document.addEventListener('DOMContentLoaded',()=>{
