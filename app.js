@@ -366,8 +366,10 @@ if (typeof module !== "undefined" && module.exports) {
         if (el.dataset.gs === "1") return;
         el.dataset.gs = "1";
         el.style.transition = "none"; // GSAP yang menganimasikan; transisi CSS dimatikan agar tidak dobel
+        // Jeda berjenjang (--d) ikut dipakai GSAP — tanpanya semua kartu muncul serentak.
+        const dMs = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
         window.gsap.fromTo(el, { opacity: 0, y: 26 }, {
-          opacity: 1, y: 0, duration: 0.7, ease: "power2.out",
+          opacity: 1, y: 0, duration: 0.7, ease: "power2.out", delay: dMs / 1000,
           scrollTrigger: { trigger: el, start: "top 88%", once: true },
           onComplete: () => el.classList.add("in")
         });

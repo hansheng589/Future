@@ -161,7 +161,10 @@ input[type=date]{color-scheme:dark}
 @media (max-width:640px){.panel{flex-direction:column;gap:16px}.panel-icon{width:64px;height:64px;font-size:2rem}}
 .link-gold{color:var(--gold-bright);text-decoration:none;border-bottom:1px solid var(--gold-deep);transition:all var(--t) var(--ease);font-size:.9rem}
 .link-gold:hover{color:var(--gold);border-color:var(--gold-bright)}
-.panel--zodiak .panel-icon{background-image:radial-gradient(circle at 28% 26%,rgba(242,223,167,.9) 2px,transparent 2.5px),radial-gradient(circle at 72% 34%,rgba(212,175,106,.8) 2px,transparent 2.5px),radial-gradient(circle at 62% 72%,rgba(242,223,167,.75) 2px,transparent 2.5px),radial-gradient(circle at 34% 70%,rgba(212,175,106,.7) 1.5px,transparent 2px),radial-gradient(circle at 50% 50%,rgba(242,223,167,.5) 1.5px,transparent 2px);outline:1px solid rgba(212,175,106,.35);outline-offset:5px}
+.panel--zodiak .panel-icon{position:relative;background-image:radial-gradient(circle at 28% 26%,#f2dfa7 3px,transparent 3.5px),radial-gradient(circle at 72% 34%,#d4af6a 3px,transparent 3.5px),radial-gradient(circle at 62% 72%,#f2dfa7 2.5px,transparent 3px),radial-gradient(circle at 34% 70%,#d4af6a 2.5px,transparent 3px);outline:1px solid rgba(212,175,106,.35);outline-offset:5px}
+.panel--zodiak .panel-icon::before,.panel--zodiak .panel-icon::after{content:"✦";position:absolute;color:var(--gold-bright);text-shadow:0 0 10px rgba(242,223,167,.9);pointer-events:none}
+.panel--zodiak .panel-icon::before{top:7px;right:11px;font-size:.9rem}
+.panel--zodiak .panel-icon::after{bottom:9px;left:11px;font-size:.7rem}
 .panel--shio .panel-icon{background:linear-gradient(135deg,var(--gold-bright),var(--gold) 60%,var(--gold-deep));color:#1a1206;border-color:var(--gold-bright);text-shadow:none}
 .panel--weton{background-image:repeating-linear-gradient(45deg,rgba(212,175,106,.05) 0 8px,transparent 8px 16px)}
 .panel--weton .panel-icon{border-style:double;border-width:3px}
