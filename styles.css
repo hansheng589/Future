@@ -89,7 +89,7 @@ main{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 20px}
 .hero-card{position:absolute;width:120px;aspect-ratio:7/11;border-radius:12px;border:1px solid rgba(212,175,106,.5);
   background:linear-gradient(160deg,#101426,#0a0c18);box-shadow:0 24px 50px -20px rgba(212,175,106,.35),inset 0 0 0 1px rgba(212,175,106,.12);
   display:flex;align-items:center;justify-content:center;will-change:transform;transition:transform .5s var(--ease);
-  transform:rotate(var(--tilt,0deg)) rotateY(calc(var(--mx,0)*14deg)) rotateX(calc(var(--my,0)*-14deg)) translate(calc(var(--mx,0)*24px),calc(var(--my,0)*24px))}
+  transform:rotate(var(--tilt,0deg)) rotateY(calc(var(--mx,0)*16deg)) rotateX(calc(var(--my,0)*-16deg)) translate(calc(var(--mx,0)*28px),calc(var(--my,0)*28px));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .hero-card-inner{display:flex;flex-direction:column;align-items:center;gap:12px;animation:hero-float 6s ease-in-out infinite}
 .hc-1{--tilt:-9deg;left:4%;top:15%}
 .hc-2{--tilt:8deg;right:4%;top:21%}

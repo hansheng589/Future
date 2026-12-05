@@ -720,15 +720,24 @@ if (typeof module !== "undefined" && module.exports) {
     });
     const heroEl = document.getElementById("ch0");
     if (!heroEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    heroEl.addEventListener("mousemove", (e) => {
+    /* pointermove (mouse + sentuh + pena) + lerp halus: kartu mengikuti kursor dengan lembut,
+       bukan melompat. Nilai --mx/--my juga dibaca overlay ?debug=1 untuk verifikasi. */
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const apply = () => {
+      cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+      heroEl.style.setProperty("--mx", cx.toFixed(3));
+      heroEl.style.setProperty("--my", cy.toFixed(3));
+      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(apply);
+      else raf = 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    heroEl.addEventListener("pointermove", (e) => {
       const r = heroEl.getBoundingClientRect();
-      heroEl.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-      heroEl.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      tx = (e.clientX - r.left) / r.width - 0.5;
+      ty = (e.clientY - r.top) / r.height - 0.5;
+      kick();
     });
-    heroEl.addEventListener("mouseleave", () => {
-      heroEl.style.setProperty("--mx", 0);
-      heroEl.style.setProperty("--my", 0);
-    });
+    heroEl.addEventListener("pointerleave", () => { tx = 0; ty = 0; kick(); });
   }
 
   function init() {
@@ -750,19 +759,17 @@ if (typeof module !== "undefined" && module.exports) {
       } catch (e) { /* abaikan */ }
     }
     initHero();
-    /* Overlay diagnostik (?debug=1): tampilkan nilai kunci sebagai teks terlihat, diperbarui tiap 500 ms. */
+    /* Overlay diagnostik (?debug=1, HANYA trial): nilai parallax hero + status 3D sebagai teks terlihat. */
     if (new URLSearchParams(location.search).has("debug")) {
       const dbg = document.createElement("div");
       dbg.id = "debugOverlay";
       dbg.style.cssText = "position:fixed;left:8px;top:8px;z-index:9999;background:rgba(0,0,0,.88);color:#0f0;font:12px/1.5 monospace;padding:10px 12px;border:1px solid #0f0;border-radius:8px;max-width:92vw;white-space:pre-wrap;pointer-events:none";
       document.body.appendChild(dbg);
       const upd = () => {
-        const cards = (sel) => Array.from(document.querySelectorAll(sel)).map((c) => "--d=" + c.style.getPropertyValue("--d") + " in=" + c.classList.contains("in") + " op=" + (c.style.opacity || getComputedStyle(c).opacity)).join(" | ");
-        dbg.textContent =
-          "RM(reduced-motion)=" + RM.matches + "\n" +
-          "gsap=" + typeof window.gsap + " ScrollTrigger=" + typeof window.ScrollTrigger + " Lenis=" + typeof window.Lenis + "\n" +
-          "numo: " + cards("#numoCards .numo-card") + "\n" +
-          "tarot: " + cards("#tarotRow .tarot-card");
+        const cs = getComputedStyle(document.getElementById("ch0") || document.body);
+        const d3 = (window.FUTURE3D && window.FUTURE3D.debug) ? window.FUTURE3D.debug() : {};
+        dbg.textContent = "hero --mx=" + cs.getPropertyValue("--mx") + " --my=" + cs.getPropertyValue("--my") + "\n" +
+          "3D px=" + (d3.px ?? "?") + " py=" + (d3.py ?? "?") + " rotY=" + (d3.userRotY ?? "?") + " rotX=" + (d3.userRotX ?? "?") + " drag=" + (d3.dragging ?? "?") + " hover=" + (d3.hovered ?? "?");
       };
       upd(); setInterval(upd, 500);
     }

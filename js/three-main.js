@@ -120,9 +120,11 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
 
   /* ---------- Medali shio: koin emas PBR + ukiran relief ---------- */
   const medalGroup = new THREE.Group(); scene.add(medalGroup);
+  let medalCoin = null;
   {
     const coinMat = new THREE.MeshStandardMaterial({ color: 0xd4af6a, metalness: 1.0, roughness: 0.28, envMapIntensity: 1.6, emissive: 0x241a06 });
-    medalGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(26, 26, 5, 96), coinMat));
+    medalCoin = new THREE.Mesh(new THREE.CylinderGeometry(26, 26, 5, 96), coinMat);
+    medalGroup.add(medalCoin);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(27, 1.6, 16, 96), new THREE.MeshStandardMaterial({ color: 0xf2dfa7, metalness: 1, roughness: 0.2, envMapIntensity: 1.6, emissive: 0x3a2c10 }));
     medalGroup.add(ring);
     // Ukiran karakter cabang bumi → relief (bump + emissive map dari kanvas)
@@ -479,6 +481,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
 
   /* ---------- Meja bab 8: 3 kartu dengan wajah foil + bayangan lembut ---------- */
   const tableGroup = new THREE.Group(); scene.add(tableGroup);
+  const tableCards = [];
   {
     const table = new THREE.Mesh(new THREE.PlaneGeometry(400, 240), new THREE.MeshStandardMaterial({ color: 0x14101e, roughness: 0.85, metalness: 0.1, envMapIntensity: 0.4 }));
     table.rotation.x = -Math.PI / 2.35; table.position.set(0, -46, -130);
@@ -490,6 +493,8 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
       foilMats.push(foil);
       const backMat = new THREE.MeshStandardMaterial({ color: 0x6b5426, metalness: 0.8, roughness: 0.4, envMapIntensity: 1 });
       const c = new THREE.Mesh(new THREE.BoxGeometry(26, 45, 0.4), [goldEdgeMat, goldEdgeMat, goldEdgeMat, goldEdgeMat, foil, backMat]);
+      c.userData.tableIndex = i;
+      tableCards.push(c);
       c.position.set(-62 + i * 62, -14, -110 + i * 10);
       c.rotation.x = -0.35; c.rotation.z = 0.18 - i * 0.16;
       c.userData.ph = i * 2.1;
@@ -508,6 +513,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
   window.FUTURE3D = {
     setChapter(i) {
       chapter = i;
+      userRotY = 0; userRotX = 0; velY = 0; velX = 0; hovered = null;
       consGroup.visible = i === 2;
       medalGroup.visible = i === 3;
       wetonGroup.visible = i === 4;
@@ -523,8 +529,69 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     setTarot(slug) { buildCard(slug); },
     setNumber(n) { setNumber(n); },
     setWeton(neptu) { wetonGroup.userData.neptu = neptu; },
-    setElement(slug) { setElement(slug); }
+    setElement(slug) { setElement(slug); },
+    debug() { return { px: +px.toFixed(3), py: +py.toFixed(3), userRotY: +userRotY.toFixed(3), userRotX: +userRotX.toFixed(3), dragging, hovered: hovered ? hovered.kind : null }; }
   };
+
+  /* ---------- Tahap 3 — Interaksi pointer: tilt kamera, seret-putar + inersia, hover, ketuk ---------- */
+  const raycaster = new THREE.Raycaster();
+  const pointerNDC = new THREE.Vector2(0, 0);
+  let px = 0, py = 0, tpx = 0, tpy = 0;          // tilt kamera (lerp halus)
+  let userRotY = 0, userRotX = 0, velY = 0, velX = 0; // seret-putar + inersia
+  let dragging = false, dragMoved = 0, dragStartX = 0, dragStartY = 0, lastPX = 0, lastPY = 0, dragIs3D = false, dragDecided = false;
+  let hovered = null;
+  const activeGroup = () => ({ 0: floatCards, 1: skyGroup, 2: consGroup, 3: medalGroup, 4: wetonGroup, 5: elemGroup, 6: geoGroup, 7: cardGroup, 8: tableGroup, 9: floatCards }[chapter] || skyGroup);
+  const heroMeshes = () => {
+    const list = [];
+    if (cardMesh) list.push({ m: cardMesh, kind: "card7" });
+    tableCards.forEach((m) => list.push({ m, kind: "table", index: m.userData.tableIndex }));
+    if (medalCoin) list.push({ m: medalCoin, kind: "medal" });
+    floatCards.children.forEach((m, i) => list.push({ m, kind: "float", index: i }));
+    return list;
+  };
+  const isInteractiveTarget = (el) => !!(el && el.closest && el.closest("a,button,input,select,textarea,.tarot-card,.field,.read-form"));
+  if (!RM) {
+    addEventListener("pointermove", (e) => {
+      tpx = e.clientX / innerWidth - 0.5; tpy = e.clientY / innerHeight - 0.5;
+      pointerNDC.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      if (dragging) {
+        const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+        lastPX = e.clientX; lastPY = e.clientY; dragMoved += Math.abs(dx) + Math.abs(dy);
+        if (!dragDecided && e.pointerType !== "mouse") {
+          const tx2 = Math.abs(e.clientX - dragStartX), ty2 = Math.abs(e.clientY - dragStartY);
+          if (tx2 > 12 || ty2 > 12) { dragDecided = true; dragIs3D = tx2 > ty2 * 1.5; }
+        }
+        if (!dragIs3D) return;
+        userRotY += dx * 0.005; userRotX = Math.max(-0.5, Math.min(0.5, userRotX + dy * 0.003));
+        velY = dx * 0.005; velX = dy * 0.003;
+      }
+    }, { passive: true });
+    addEventListener("pointerdown", (e) => {
+      if (isInteractiveTarget(e.target)) return;
+      dragging = true; dragMoved = 0; dragStartX = e.clientX; dragStartY = e.clientY; lastPX = e.clientX; lastPY = e.clientY;
+      dragDecided = false; dragIs3D = e.pointerType === "mouse"; // mouse langsung; sentuh diputuskan dari arah gerak
+    });
+    addEventListener("pointerup", (e) => {
+      if (!dragging) return;
+      dragging = false;
+      // Ketuk (bukan seret): raycast — kartu meja Bab 8 membalik kartu DOM yang sama; lainnya berdenyut.
+      if (dragMoved < 6) {
+        pointerNDC.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(heroMeshes().map((h) => h.m), false);
+        if (hits.length) {
+          const hit = heroMeshes().find((h) => h.m === hits[0].object);
+          if (hit && hit.kind === "table") {
+            const dom = document.querySelectorAll("#tarotRow .tarot-card")[hit.index];
+            if (dom) dom.classList.toggle("flipped");
+          } else if (hit) {
+            hit.m.userData.pulse = 1; // denyut skala + kilau, diproses di tick
+          }
+        }
+      }
+      dragIs3D = false;
+    });
+  }
 
   /* ---------- Loop ---------- */
   const clock = new THREE.Clock();
@@ -557,12 +624,37 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
       if (p >= 1) { applyFade(f.group, f.to); fades.splice(i, 1); if (f.onDone) f.onDone(); }
     }
 
-    // kamera per bab (pasif; bab 2 terbang pelan ke rasi)
+    // Tahap 3 — tilt kamera mengikuti kursor (lerp) + rotasi pengguna (seret + inersia) + hover
+    if (!RM) {
+      px += (tpx - px) * 0.06; py += (tpy - py) * 0.06;
+      if (!dragging) { userRotY += velY; velY *= 0.94; userRotX += velX; velX *= 0.94; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
+      const ag = activeGroup();
+      if (ag) {
+        const pY = ag.userData.appliedRotY || 0, pX = ag.userData.appliedRotX || 0;
+        ag.rotation.y = ag.rotation.y - pY + userRotY;
+        ag.rotation.x = ag.rotation.x - pX + userRotX;
+        ag.userData.appliedRotY = userRotY; ag.userData.appliedRotX = userRotX;
+      }
+      // Hover: raycast tiap frame ke mesh utama; yang disorot membesar pelan + berdenyut saat diketuk.
+      raycaster.setFromCamera(pointerNDC, camera);
+      const all = heroMeshes();
+      const hits = raycaster.intersectObjects(all.map((h) => h.m), false);
+      const now = hits.length ? all.find((h) => h.m === hits[0].object) : null;
+      if (now !== hovered) hovered = now;
+      all.forEach(({ m }) => {
+        const target = (hovered && hovered.m === m) ? 1.07 : 1;
+        const s = m.scale.x + (target - m.scale.x) * 0.12;
+        m.scale.set(s, s, s);
+        if (m.userData.pulse) { m.userData.pulse = Math.max(0, m.userData.pulse - 0.04); const p = 1 + m.userData.pulse * 0.12; m.scale.set(s * p, s * p, s * p); }
+      });
+      if (cardGlow) cardGlow.material.opacity = 0.14 + (hovered && hovered.kind === "card7" ? 0.22 : 0);
+    }
+    // kamera per bab (pasif; bab 2 terbang pelan ke rasi) + tilt kursor
     if (chapter === 2 && consCenter) {
-      camera.position.lerp(new THREE.Vector3(consCenter.x * 0.42, consCenter.y * 0.42, 560), 0.012);
+      camera.position.lerp(new THREE.Vector3(consCenter.x * 0.42 + px * 18, consCenter.y * 0.42 - py * 12, 560), 0.012);
     } else {
       const z = CAM_Z[chapter] != null ? CAM_Z[chapter] : 130;
-      camera.position.lerp(new THREE.Vector3(Math.sin(t * 0.08 + chapter) * 14, Math.cos(t * 0.06) * 8, z), 0.02);
+      camera.position.lerp(new THREE.Vector3(Math.sin(t * 0.08 + chapter) * 14 + px * 16, Math.cos(t * 0.06) * 8 - py * 10, z), 0.02);
     }
     camera.lookAt(0, 0, -60);
 
