@@ -602,7 +602,7 @@ if (typeof module !== "undefined" && module.exports) {
     btn.setAttribute("aria-busy", "true");
     form.classList.add("loading");
     const btnText = btn.textContent;
-    btn.textContent = "Merangkai pembacaanmu…";
+    btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Membaca bintang…';
 
     try {
       const data = calculateAll(name, birth);
@@ -693,6 +693,29 @@ if (typeof module !== "undefined" && module.exports) {
     });
   }
 
+  /* Tahap 1 — Hero premium: floating label + parallax kartu (nonaktif bila reduced-motion). */
+  function initHero() {
+    document.querySelectorAll("#readForm .field").forEach((f) => {
+      const inp = f.querySelector("input");
+      if (!inp) return;
+      const sync = () => f.classList.toggle("filled", inp.type === "date" || !!inp.value);
+      inp.addEventListener("input", sync);
+      inp.addEventListener("change", sync);
+      sync();
+    });
+    const heroEl = document.getElementById("ch0");
+    if (!heroEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    heroEl.addEventListener("mousemove", (e) => {
+      const r = heroEl.getBoundingClientRect();
+      heroEl.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      heroEl.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    });
+    heroEl.addEventListener("mouseleave", () => {
+      heroEl.style.setProperty("--mx", 0);
+      heroEl.style.setProperty("--my", 0);
+    });
+  }
+
   function init() {
     initMotion();
     initRealtime();
@@ -711,6 +734,7 @@ if (typeof module !== "undefined" && module.exports) {
         $("birthInput").value = h[2];
       } catch (e) { /* abaikan */ }
     }
+    initHero();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
