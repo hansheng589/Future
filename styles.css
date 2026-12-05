@@ -85,16 +85,16 @@ main{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 20px}
 .zodiac-wheel{position:absolute;left:50%;top:50%;width:min(920px,150vw);aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;opacity:.55;pointer-events:none}
 .zodiac-wheel svg{width:100%;height:100%;animation:wheel-spin 240s linear infinite}
 @keyframes wheel-spin{to{transform:rotate(360deg)}}
-.hero-cards{position:absolute;inset:0;z-index:0;pointer-events:none}
+.hero-cards{position:absolute;inset:0;z-index:0;pointer-events:none;perspective:700px}
 .hero-card{position:absolute;width:120px;aspect-ratio:7/11;border-radius:12px;border:1px solid rgba(212,175,106,.5);
   background:linear-gradient(160deg,#101426,#0a0c18);box-shadow:0 24px 50px -20px rgba(212,175,106,.35),inset 0 0 0 1px rgba(212,175,106,.12);
   display:flex;align-items:center;justify-content:center;will-change:transform;transition:transform .5s var(--ease);
-  transform:rotate(var(--tilt,0deg)) rotateY(calc(var(--mx,0)*14deg)) rotateX(calc(var(--my,0)*-14deg)) translate(calc(var(--mx,0)*24px),calc(var(--my,0)*24px))}
+  transform:rotate(var(--tilt,0deg)) rotateY(calc(var(--mx,0)*55deg)) rotateX(calc(var(--my,0)*-55deg)) translate(calc(var(--mx,0)*44px),calc(var(--my,0)*44px));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .hero-card-inner{display:flex;flex-direction:column;align-items:center;gap:12px;animation:hero-float 6s ease-in-out infinite}
 .hc-1{--tilt:-9deg;left:4%;top:15%}
 .hc-2{--tilt:8deg;right:4%;top:21%}
 .hc-2 .hero-card-inner{animation-delay:-2s}
-.hc-3{--tilt:-4deg;left:9%;top:63%;width:100px;opacity:.8}
+.hc-3{--tilt:5deg;right:9%;top:58%;width:110px;opacity:1}
 .hc-3 .hero-card-inner{animation-delay:-4s}
 .hc-star{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:var(--gold);text-shadow:0 0 24px rgba(212,175,106,.55)}
 .hc-mark{font-size:.55rem;letter-spacing:.34em;color:var(--muted)}

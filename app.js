@@ -720,15 +720,35 @@ if (typeof module !== "undefined" && module.exports) {
     });
     const heroEl = document.getElementById("ch0");
     if (!heroEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    heroEl.addEventListener("mousemove", (e) => {
+    heroEl.style.setProperty("--mx", 0); heroEl.style.setProperty("--my", 0);
+    /* Kemiringan tiap kartu hero (dari --tilt di CSS) dibaca sekali, lalu transform ditulis langsung
+       dari JS tiap frame — lebih andal daripada mengandalkan var CSS + calc di stylesheet. */
+    const heroCards = Array.from(document.querySelectorAll(".hero-card")).map((el) => {
+      const tilt = parseFloat(getComputedStyle(el).getPropertyValue("--tilt")) || 0;
+      return { el, tilt };
+    });
+    /* pointermove di WINDOW (lebih andal daripada di elemen hero — event elemen kadang tak sampai
+       saat kursor bergerak cepat). */
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const apply = () => {
+      cx += (tx - cx) * 0.35; cy += (ty - cy) * 0.35;
+      heroEl.style.setProperty("--mx", cx.toFixed(3));
+      heroEl.style.setProperty("--my", cy.toFixed(3));
+      for (const { el, tilt } of heroCards) {
+        el.style.transform = "rotate(" + tilt + "deg) rotateY(" + (cx * 55).toFixed(1) + "deg) rotateX(" + (-cy * 55).toFixed(1) + "deg) translate(" + (cx * 44).toFixed(1) + "px," + (cy * 44).toFixed(1) + "px)";
+      }
+      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(apply);
+      else raf = 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    window.addEventListener("pointermove", (e) => {
       const r = heroEl.getBoundingClientRect();
-      heroEl.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-      heroEl.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-    });
-    heroEl.addEventListener("mouseleave", () => {
-      heroEl.style.setProperty("--mx", 0);
-      heroEl.style.setProperty("--my", 0);
-    });
+      if (r.width < 10) return;
+      tx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+      ty = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+      kick();
+    }, { passive: true });
+    document.addEventListener("mouseleave", () => { tx = 0; ty = 0; kick(); });
   }
 
   function init() {
