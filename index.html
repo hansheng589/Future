@@ -2,237 +2,230 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FUTURE — Kenali Dirimu, Pilih Langkahmu</title>
-<meta name="description" content="FUTURE: kenali dirimu dari nama dan tanggal lahir sesuai KTP — zodiak, shio, weton, elemen Feng Shui, numerologi, dan tarot. Disintesis AI Gemini menjadi satu narasi personal.">
-<meta name="theme-color" content="#06070f">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<title>FUTURE — Numerologi Nama, Zodiak, Shio, Weton & Tarot</title>
+<meta name="description" content="Masukkan nama dan tanggal lahir persis seperti di KTP. FUTURE menghitung numerologi namamu, zodiak, shio Tionghoa, weton Jawa, dan elemen Feng Shui — lalu Gemini merangkainya menjadi satu cerita tentang dirimu, bukan sekadar template.">
+<meta name="theme-color" content="#07080f">
+<link rel="canonical" href="https://gescnc.eu.org/">
+<link rel="icon" href="assets/fonts/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/CormorantGaramond-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
 </head>
 <body>
-<canvas id="bg3d" aria-hidden="true"></canvas>
+
+<div id="bg3d" aria-hidden="true"></div>
 <div id="stars" aria-hidden="true"></div>
 <div class="aurora" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<nav class="chapter-nav" aria-label="Navigasi bab">
+  <a href="#ch0" class="nav-dot active" aria-current="true" title="Pembukaan"></a>
+  <a href="#ch1" class="nav-dot" title="Sintesis"></a>
+  <a href="#ch2" class="nav-dot" title="Zodiak"></a>
+  <a href="#ch3" class="nav-dot" title="Shio"></a>
+  <a href="#ch4" class="nav-dot" title="Weton"></a>
+  <a href="#ch5" class="nav-dot" title="Elemen"></a>
+  <a href="#ch6" class="nav-dot" title="Numerologi"></a>
+  <a href="#ch7" class="nav-dot" title="Tarot Nama"></a>
+  <a href="#ch8" class="nav-dot" title="Tarot 3 Kartu"></a>
+  <a href="#ch9" class="nav-dot" title="Penutup"></a>
+</nav>
 
 <header class="topbar">
-  <div class="logo"><span class="logo-star" aria-hidden="true">✦</span><span>FUTURE</span></div>
-  <div class="topbar-right"><span id="todayBadge" class="badge">—</span></div>
+  <a class="brand" href="index.html">FUTURE<span class="brand-star" aria-hidden="true">✦</span></a>
+  <a class="top-link" href="zodiak/index.html">Ensiklopedia</a>
 </header>
 
-<main>
-  <!-- ============ HERO ============ -->
-  <section class="hero reveal">
-    <div class="hero-stage" aria-hidden="true">
-      <svg class="zodiac-wheel" viewBox="0 0 640 640" focusable="false">
-        <g class="zw-rotor">
-        <circle cx="320" cy="320" r="300" class="zw-ring zw-dash"/>
-        <circle cx="320" cy="320" r="266" class="zw-ring"/>
-        <circle cx="320" cy="320" r="226" class="zw-ring zw-faint"/>
-        <circle cx="320" cy="320" r="150" class="zw-ring zw-dash zw-faint"/>
-        <g class="zw-ticks">
-          <line x1="320" y1="54" x2="320" y2="74"/><line x1="452" y1="89" x2="437" y2="106"/>
-          <line x1="551" y1="188" x2="534" y2="203"/><line x1="586" y1="320" x2="566" y2="320"/>
-          <line x1="551" y1="452" x2="534" y2="437"/><line x1="452" y1="551" x2="437" y2="534"/>
-          <line x1="320" y1="586" x2="320" y2="566"/><line x1="188" y1="551" x2="203" y2="534"/>
-          <line x1="89" y1="452" x2="106" y2="437"/><line x1="54" y1="320" x2="74" y2="320"/>
-          <line x1="89" y1="188" x2="106" y2="203"/><line x1="188" y1="89" x2="203" y2="106"/>
-        </g>
-        <g class="zw-glyphs" aria-hidden="true">
-          <g transform="translate(298.4,46.4) scale(1.8)"><path d="M12 21.4V7.4M12 7.4C10.3 2.7 4.9 4.2 6.6 9.9M12 7.4C13.7 2.7 19.1 4.2 17.4 9.9"/></g>
-          <g transform="translate(424.4,80.4) scale(1.8)"><circle cx="12" cy="13.8" r="5.5"/><path d="M4.6 8.4C4.6 4.7 8.7 3.4 12 7.6C15.3 3.4 19.4 4.7 19.4 8.4"/></g>
-          <g transform="translate(516.4,172.4) scale(1.8)"><path d="M7 3.8C10 5.7 14 5.7 17 3.8M7 20.2C10 18.3 14 18.3 17 20.2M7 4.4V19.6M17 4.4V19.6"/></g>
-          <g transform="translate(550.4,298.4) scale(1.8)"><circle cx="16.9" cy="7.1" r="2.9"/><circle cx="7.1" cy="16.9" r="2.9"/><path d="M13.9 8.9C10.6 11.7 6.1 10.8 4.4 7M10.1 15.1C13.4 12.3 17.9 13.2 19.6 17"/></g>
-          <g transform="translate(516.4,424.4) scale(1.8)"><circle cx="8.6" cy="8" r="3.4"/><path d="M11.7 10.3C15.3 13.7 18.5 12.1 18 8.3C17.7 5.7 15 4.5 13.3 5.9M11.7 10.3C13.8 14.5 11.5 18.8 7.6 18.8C4.7 18.8 3.3 16.5 4.6 14.5"/></g>
-          <g transform="translate(424.4,516.4) scale(1.8)"><path d="M5 8.1V16M10.5 8.1V17M16 8.1V13.5C16 17.7 12.3 19.4 9.3 17.3"/></g>
-          <g transform="translate(298.4,550.4) scale(1.8)"><path d="M5 18.3H19M5 18.3V14.3C5 9.7 8 6.9 12 6.9C16 6.9 19 9.7 19 14.3V18.3"/></g>
-          <g transform="translate(172.4,516.4) scale(1.8)"><path d="M4.8 8.3V15.1C4.8 17.9 7.5 19.4 10.1 17.8M10.1 8.3V15.1C10.1 17.9 12.8 19.4 15.4 17.8V8.5M12.6 11.1L15.4 7.8L18.2 11.1"/></g>
-          <g transform="translate(80.4,424.4) scale(1.8)"><path d="M4.6 19.4L19.4 4.6M9.6 4.6H19.4V14.6"/></g>
-          <g transform="translate(46.4,298.4) scale(1.8)"><path d="M4.5 8.7C8.1 5.3 12.5 5.1 14.8 8.1C16.7 10.6 16.6 13.4 15.5 15.8C14.5 18 15.6 19.5 17.3 19.5C19.1 19.5 19.8 18.1 19.8 16.5M6.3 19.1C5.1 16.5 5.5 13.1 7.4 10.6"/></g>
-          <g transform="translate(80.4,172.4) scale(1.8)"><path d="M3.2 9L8 12.3L12.8 9L17.6 12.3L22.4 9M3.2 16.4L8 19.7L12.8 16.4L17.6 19.7L22.4 16.4"/></g>
-          <g transform="translate(172.4,80.4) scale(1.8)"><path d="M8.3 3.7C4.7 9.7 4.7 14.3 8.3 20.3M15.7 3.7C19.3 9.7 19.3 14.3 15.7 20.3M3.7 12H20.3"/></g>
-        </g>
-        <g class="zw-core">
-          <path d="M320 262 L331 309 L378 320 L331 331 L320 378 L309 331 L262 320 L309 309 Z"/>
-          <circle cx="320" cy="320" r="4"/>
-        </g>
-        </g>
-      </svg>
-      <div class="float-card float-card--l" aria-hidden="true"></div>
-      <div class="float-card float-card--r" aria-hidden="true"></div>
-    </div>
+<main id="main">
 
-    <div class="hero-inner">
-      <div class="ornament" aria-hidden="true"><span class="orn-line"></span><span class="orn-star">✦</span><span class="orn-line"></span></div>
-      <p class="eyebrow">Nama &amp; Tanggal Lahir · Zodiak · Shio · Weton · Feng Shui · Tarot</p>
-      <h1>Kenali dirimu,<br><em class="gold">pilih langkahmu.</em></h1>
-      <p class="lede">Masukkan nama dan tanggal lahir persis seperti di KTP. FUTURE menghitung numerologi namamu, zodiak, shio Tionghoa, weton Jawa, dan elemen Feng Shui — lalu Gemini merangkainya menjadi satu cerita tentang dirimu, bukan sekadar template.</p>
+  <!-- BAB 0 — HERO + FORM -->
+  <section class="chapter chapter-hero" id="ch0" data-chapter="0">
+    <p class="kicker reveal">Numerologi · Zodiak · Shio · Weton · Feng Shui · Tarot</p>
+    <h1 class="hero-title reveal">FUTURE</h1>
+    <p class="hero-copy reveal">Masukkan nama dan tanggal lahir persis seperti di KTP. FUTURE menghitung numerologi namamu, zodiak, shio Tionghoa, weton Jawa, dan elemen Feng Shui — lalu Gemini merangkainya menjadi satu cerita tentang dirimu, bukan sekadar template.</p>
 
-      <div class="realtime" id="realtime">
-        <div class="rt-cell"><svg class="rt-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg><div><small>Hari ini</small><strong id="rtToday">—</strong></div></div>
-        <div class="rt-cell"><svg class="rt-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" class="dash"/></svg><div><small>Shio tahun berjalan</small><strong id="rtShio">—</strong></div></div>
-        <div class="rt-cell"><svg class="rt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 L9 11 L13 14 L20 5"/><circle cx="9" cy="11" r="1.4"/><circle cx="13" cy="14" r="1.4"/><circle cx="20" cy="5" r="1.4"/></svg><div><small>Zodiak musim berjalan</small><strong id="rtZodiac">—</strong></div></div>
-        <div class="rt-cell"><svg class="rt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3 A9.5 9.5 0 1 0 15 21 A7.6 7.6 0 1 1 15 3 Z"/><path d="M18 6 l.8 2 2 .8 -2 .8 -.8 2 -.8 -2 -2 -.8 2 -.8 Z"/></svg><div><small>Weton hari ini</small><strong id="rtWeton">—</strong></div></div>
+    <p id="todayBadge" class="today-badge reveal" aria-live="off">
+      <span>Hari ini</span>
+      <strong id="rtToday">—</strong>
+      <span id="rtZodiac">—</span>
+      <span id="rtShio">—</span>
+      <span id="rtWeton">—</span>
+    </p>
+
+    <form id="readForm" class="read-form reveal" novalidate>
+      <div class="field">
+        <label for="nameInput">Nama lengkap (persis seperti di KTP)</label>
+        <input id="nameInput" name="name" type="text" autocomplete="name" placeholder="cth. Budi Santoso" required>
       </div>
-    </div>
-  </section>
-
-  <!-- ============ ALTAR FORM ============ -->
-  <section class="form-card reveal" id="formCard">
-    <span class="corner corner--tl" aria-hidden="true"></span><span class="corner corner--tr" aria-hidden="true"></span>
-    <span class="corner corner--bl" aria-hidden="true"></span><span class="corner corner--br" aria-hidden="true"></span>
-    <div class="ornament ornament--inset" aria-hidden="true"><span class="orn-line"></span><span class="orn-star">✦</span><span class="orn-line"></span></div>
-    <h2>Baca Diriku</h2>
-    <p class="hint">Data hanya dipakai di perangkatmu untuk perhitungan ini. Nama dan tanggal lahir tidak disimpan di server.</p>
-    <form id="readForm">
-      <label for="nameInput">Nama lengkap <span class="label-k">(sesuai KTP)</span></label>
-      <input id="nameInput" type="text" placeholder="Contoh: Budi Santoso" autocomplete="name" required minlength="2" maxlength="80">
-      <label for="birthInput">Tanggal lahir <span class="label-k">(sesuai KTP)</span></label>
-      <input id="birthInput" type="date" required min="1924-01-01" max="2044-12-31">
-      <button type="submit" id="readBtn"><span>✦ Baca Diriku</span></button>
-      <p class="form-note" id="formError" role="alert"></p>
+      <div class="field">
+        <label for="birthInput">Tanggal lahir</label>
+        <input id="birthInput" name="birth" type="date" min="1900-01-01" max="2100-12-31" required>
+      </div>
+      <button id="readBtn" type="submit" class="btn-gold">Baca Diriku</button>
+      <p id="formError" class="form-error hidden" role="alert"></p>
     </form>
-    <div class="chips">
-      <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="2.4"/><path d="M12 8l1.1 2.9L16 12l-2.9 1.1L12 16l-1.1-2.9L8 12l2.9-1.1Z"/></svg>Tarot 78 kartu</span>
-      <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 010 9a4.5 4.5 0 000 9"/><circle cx="12" cy="7.5" r="1.1" class="f"/><circle cx="12" cy="16.5" r="1.1" class="h"/></svg>Wu Xing</span>
-      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5A9.3 9.3 0 1116.5 20.5A7.4 7.4 0 1016.5 3.5Z"/><circle cx="7" cy="17" r="1" class="f"/></svg>Weton</span>
-      <span><i class="chip-hz" aria-hidden="true">龙</i>Shio</span>
-      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.2L20.5 11l-6.3 1.8L12 19l-2.2-6.2L3.5 11l6.3-1.8Z"/></svg>Zodiak</span>
-    </div>
+    <p class="hero-foot reveal">Gulir ke bawah setelah pembacaan — setiap bab adalah satu halangan cerita.</p>
   </section>
 
-  <!-- ============ HASIL ============ -->
-  <section id="results" class="results hidden" aria-live="polite">
-    <div class="results-head reveal">
-      <div class="ornament" aria-hidden="true"><span class="orn-line"></span><span class="orn-star">✦</span><span class="orn-line"></span></div>
-      <p class="eyebrow">Hasil pembacaan untuk</p>
-      <h2 id="resultName">—</h2>
-      <p id="resultMeta" class="muted">—</p>
-      <p class="effect-line"><span class="effect-dot" aria-hidden="true"></span>Efek latar: <strong id="effectLabel">—</strong> <span id="effectDesc" class="muted"></span></p>
-    </div>
+  <div id="results" class="hidden">
 
-    <article class="synthesis reveal">
-      <span class="corner corner--tl" aria-hidden="true"></span><span class="corner corner--tr" aria-hidden="true"></span>
-      <span class="corner corner--bl" aria-hidden="true"></span><span class="corner corner--br" aria-hidden="true"></span>
-      <h3 class="letter-head"><span class="lh-rule" aria-hidden="true"></span><span class="lh-text">Sebuah Surat Untukmu</span><span class="lh-rule" aria-hidden="true"></span></h3>
-      <p id="synthesisText" class="synthesis-text">Menghitung…</p>
-      <p id="synthesisMeta" class="muted small"></p>
-      <div class="letter-close" aria-hidden="true">
-        <svg class="wax-seal" viewBox="0 0 100 100" focusable="false">
-          <defs>
-            <radialGradient id="waxGrad" cx="38%" cy="32%" r="75%">
-              <stop offset="0%" stop-color="#8a3a2a"/>
-              <stop offset="55%" stop-color="#64251b"/>
-              <stop offset="100%" stop-color="#431510"/>
-            </radialGradient>
-          </defs>
-          <circle cx="50" cy="50" r="45" fill="url(#waxGrad)" stroke="rgba(240,212,138,.55)" stroke-width="1.4"/>
-          <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(240,212,138,.4)" stroke-width="1" stroke-dasharray="2.5 4.5"/>
-          <path d="M50 22 L56.5 43.5 L78 50 L56.5 56.5 L50 78 L43.5 56.5 L22 50 L43.5 43.5 Z" fill="rgba(240,212,138,.9)"/>
-          <circle cx="50" cy="50" r="3" fill="#64251b"/>
-        </svg>
-        <span class="letter-sign">Ditulis dari langit malam atas namamu,<br><em>— FUTURE</em></span>
+    <!-- BAB 1 — SINTESIS -->
+    <section class="chapter" id="ch1" data-chapter="1">
+      <p class="kicker reveal">Bab Satu</p>
+      <h2 class="reveal">Surat untukmu</h2>
+      <p id="resultName" class="big-name reveal">—</p>
+      <p id="resultMeta" class="meta reveal">—</p>
+      <div class="surat reveal">
+        <p id="synthesisText" class="synthesis-text">Pembacaanmu akan muncul di sini.</p>
+        <p id="synthesisMeta" class="synthesis-meta">—</p>
       </div>
-    </article>
-
-    <div class="cards-grid">
-      <article class="card card--zodiac reveal" data-element-card>
-        <div class="card-icon" id="zodiacIcon" aria-hidden="true">♈</div>
-        <h3>Zodiak Barat</h3>
-        <p class="card-title" id="zodiacName">—</p>
-        <p id="zodiacDesc">—</p>
-        <p class="small muted" id="zodiacDates">—</p>
-      </article>
-      <article class="card card--shio reveal" data-element-card>
-        <div class="card-icon" id="shioIcon" aria-hidden="true">🐉</div>
-        <h3>Shio Tionghoa</h3>
-        <p class="card-title" id="shioName">—</p>
-        <p id="shioDesc">—</p>
-        <p class="small muted" id="shioDates">—</p>
-      </article>
-      <article class="card card--weton reveal" data-element-card>
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="ico-static" focusable="false">
-            <path class="gl" d="M74 18 A42 42 0 1 0 74 102 A33 33 0 1 1 74 18 Z"/>
-            <path class="gl gl-thin" d="M84 34 l2.2 5.6 5.6 2.2 -5.6 2.2 -2.2 5.6 -2.2 -5.6 -5.6 -2.2 5.6 -2.2 Z"/>
-            <circle cx="92" cy="72" r="1.8" class="gd"/><circle cx="84" cy="88" r="1.3" class="gd"/>
-          </svg>
-        </div>
-        <h3>Weton Jawa</h3>
-        <p class="card-title" id="wetonName">—</p>
-        <p id="wetonDesc">—</p>
-        <p class="small muted" id="wetonNeptu">—</p>
-      </article>
-      <article class="card card--element reveal" data-element-card>
-        <div class="card-icon" id="elementIcon" aria-hidden="true">🔥</div>
-        <h3>Elemen Feng Shui</h3>
-        <p class="card-title" id="elementName">—</p>
-        <p id="elementDesc">—</p>
-        <p class="small muted" id="elementCycle">—</p>
-      </article>
-      <article class="card card--numo reveal" data-element-card>
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="ico-static" focusable="false">
-            <circle cx="60" cy="60" r="24" class="gl"/>
-            <circle cx="84" cy="60" r="24" class="gl gl-thin"/><circle cx="72" cy="81" r="24" class="gl gl-thin"/>
-            <circle cx="48" cy="81" r="24" class="gl gl-thin"/><circle cx="36" cy="60" r="24" class="gl gl-thin"/>
-            <circle cx="48" cy="39" r="24" class="gl gl-thin"/><circle cx="72" cy="39" r="24" class="gl gl-thin"/>
-          </svg>
-        </div>
-        <h3>Numerologi Nama</h3>
-        <p class="card-title" id="numoName">—</p>
-        <p id="numoDesc">—</p>
-        <p class="small muted" id="numoDetail">—</p>
-      </article>
-      <article class="card card--tarotname reveal" data-element-card>
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="ico-static" focusable="false">
-            <rect x="30" y="16" width="60" height="88" rx="9" class="gl"/>
-            <rect x="38" y="24" width="44" height="72" rx="5" class="gl gl-thin"/>
-            <path d="M60 40 L65 55 L80 60 L65 65 L60 80 L55 65 L40 60 L55 55 Z" class="gf"/>
-            <path d="M60 92 A14 14 0 1 1 60 64 A11 11 0 1 0 60 92 Z" class="gl gl-thin"/>
-          </svg>
-        </div>
-        <h3>Kartu Tarot Nama</h3>
-        <p class="card-title" id="nameTarotName">—</p>
-        <p id="nameTarotDesc">—</p>
-        <p class="small muted" id="nameTarotDetail">—</p>
-      </article>
-    </div>
-
-    <section class="tarot-section reveal">
-      <div class="ornament ornament--inset" aria-hidden="true"><span class="orn-line"></span><span class="orn-card"><svg viewBox="0 0 24 24" focusable="false"><rect x="6.5" y="3" width="11" height="18" rx="2.4"/><path d="M12 8l1.1 2.9L16 12l-2.9 1.1L12 16l-1.1-2.9L8 12l2.9-1.1Z"/></svg></span><span class="orn-line"></span></div>
-      <h3>Tarot Tiga Kartu <span class="thin">—</span> Masa Lalu · Masa Kini · Masa Depan</h3>
-      <p class="muted">Klik kartu untuk membaliknya. Arahkan kursor untuk efek tilt 3D. Kartu dipilih dari hash nama + tanggal lahirmu, jadi kombinasinya unik untukmu.</p>
-      <div class="tarot-row" id="tarotRow"></div>
+      <p class="effect-chip reveal"><span id="effectLabel">—</span> — <span id="effectDesc">—</span></p>
     </section>
 
-    <div class="actions reveal">
-      <button id="againBtn" type="button" class="ghost-btn"><span aria-hidden="true">↺</span> Baca nama lain</button>
-      <button id="shareBtn" type="button" class="ghost-btn"><span aria-hidden="true">⧉</span> Salin ringkasan</button>
-    </div>
-  </section>
+    <!-- BAB 2 — ZODIAK -->
+    <section class="chapter" id="ch2" data-chapter="2">
+      <p class="kicker reveal">Bab Dua</p>
+      <h2 class="reveal">Zodiakmu</h2>
+      <div class="panel reveal">
+        <div class="panel-icon" id="zodiacIcon" aria-hidden="true">—</div>
+        <div>
+          <h3 id="zodiacName">—</h3>
+          <p id="zodiacDates" class="meta">—</p>
+          <p id="zodiacDesc">—</p>
+          <a id="zodiacLink" class="link-gold" href="zodiak/index.html">Buka ensiklopedia →</a>
+        </div>
+      </div>
+    </section>
 
-  <!-- ============ CARA KERJA ============ -->
-  <section class="how reveal">
-    <div class="ornament ornament--inset" aria-hidden="true"><span class="orn-line"></span><span class="orn-star">✦</span><span class="orn-line"></span></div>
-    <h3>Cara kerja FUTURE</h3>
-    <ol>
-      <li><strong>Hitung pasti.</strong> Nama dihitung dengan numerologi Pythagoras. Tanggal lahir dihitung zodiaknya, shionya (dengan batas Tahun Baru Imlek yang benar), wetonnya (hari + pasaran), dan elemen Wu Xing-nya.</li>
-      <li><strong>Gabung jadi tarot.</strong> Angka destiny dan hash nama + tanggal lahir menentukan kartu Major Arcana dan tiga kartu tarotmu dari 78 kartu.</li>
-      <li><strong>Disintesis AI.</strong> Gemini membaca semua hasil itu sekaligus dan menulis satu narasi watak, karakter, kepribadian, dan prediksi — dengan konteks tanggal hari ini. Bukan jawaban template.</li>
-    </ol>
-    <p class="muted small how-note">FUTURE adalah alat refleksi diri, bukan ramalan mutlak. Keputusan tetap di tanganmu.</p>
-  </section>
+    <!-- BAB 3 — SHIO -->
+    <section class="chapter" id="ch3" data-chapter="3">
+      <p class="kicker reveal">Bab Tiga</p>
+      <h2 class="reveal">Shiomu</h2>
+      <div class="panel reveal">
+        <div class="panel-icon" id="shioIcon" aria-hidden="true">—</div>
+        <div>
+          <h3 id="shioName">—</h3>
+          <p id="shioDates" class="meta">—</p>
+          <p id="shioDesc">—</p>
+          <a id="shioLink" class="link-gold" href="shio/index.html">Buka ensiklopedia →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAB 4 — WETON -->
+    <section class="chapter" id="ch4" data-chapter="4">
+      <p class="kicker reveal">Bab Empat</p>
+      <h2 class="reveal">Wetonmu</h2>
+      <div class="panel reveal">
+        <div class="panel-icon" id="wetonIcon" aria-hidden="true">⌾</div>
+        <div>
+          <h3 id="wetonName">—</h3>
+          <p id="wetonNeptu" class="meta">—</p>
+          <p id="wetonDesc">—</p>
+          <a id="wetonLink" class="link-gold" href="weton/index.html">Buka ensiklopedia →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAB 5 — ELEMEN -->
+    <section class="chapter" id="ch5" data-chapter="5">
+      <p class="kicker reveal">Bab Lima</p>
+      <h2 class="reveal">Elemenmu</h2>
+      <div class="panel reveal">
+        <div class="panel-icon" id="elementIcon" aria-hidden="true">—</div>
+        <div>
+          <h3 id="elementName">—</h3>
+          <p id="elementCycle" class="meta">—</p>
+          <p id="elementDesc">—</p>
+          <a id="elementLink" class="link-gold" href="elemen/index.html">Buka ensiklopedia →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAB 6 — NUMEROLOGI -->
+    <section class="chapter" id="ch6" data-chapter="6">
+      <p class="kicker reveal">Bab Enam</p>
+      <h2 class="reveal">Numerologi namamu</h2>
+      <p class="reveal"><strong id="numoName">—</strong></p>
+      <p id="numoDesc" class="reveal">—</p>
+      <div id="numoCards" class="numo-grid reveal"></div>
+      <p id="numoDetail" class="reveal numo-detail">—</p>
+      <a id="numoLink" class="link-gold reveal" href="numerologi/index.html">Buka ensiklopedia →</a>
+    </section>
+
+    <!-- BAB 7 — TAROT NAMA -->
+    <section class="chapter" id="ch7" data-chapter="7">
+      <p class="kicker reveal">Bab Tujuh</p>
+      <h2 class="reveal">Kartu namamu</h2>
+      <div class="panel panel-tarot reveal">
+        <figure class="name-tarot-frame hidden">
+          <img onerror="this.style.display=\'none\'" id="nameTarotCardImg" src="assets/tarot/the-fool.webp" width="600" height="1040" alt="Kartu tarot" loading="lazy" decoding="async">
+        </figure>
+        <div>
+          <h3 id="nameTarotName">—</h3>
+          <p id="nameTarotDesc">—</p>
+          <p id="nameTarotDetail" class="meta">—</p>
+          <a id="nameTarotLink" class="link-gold" href="tarot/index.html">Buka ensiklopedia →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAB 8 — TAROT 3 KARTU -->
+    <section class="chapter" id="ch8" data-chapter="8">
+      <p class="kicker reveal">Bab Delapan</p>
+      <h2 class="reveal">Masa lalu · Kini · Depan</h2>
+      <div id="tarotRow" class="tarot-row reveal"></div>
+      <p id="tarotBridge" class="reveal bridge-text">—</p>
+    </section>
+
+    <!-- BAB 9 — PENUTUP -->
+    <section class="chapter chapter-end" id="ch9" data-chapter="9">
+      <p class="kicker reveal">Bab Sembilan</p>
+      <h2 class="reveal">Cerita ini milikmu</h2>
+      <p class="reveal">Salin ringkasan pembacaanmu, coba nama lain, atau telusuri ensiklopedia: <a class="link-gold" href="zodiak/index.html">zodiak</a>, <a class="link-gold" href="shio/index.html">shio</a>, <a class="link-gold" href="tarot/index.html">tarot 78 kartu</a>, <a class="link-gold" href="weton/index.html">weton</a>, <a class="link-gold" href="elemen/index.html">elemen</a>, <a class="link-gold" href="numerologi/index.html">numerologi</a>.</p>
+      <div class="end-actions reveal">
+        <button id="shareBtn" class="btn-gold" type="button">Salin ringkasan</button>
+        <button id="againBtn" class="btn-ghost" type="button">Baca nama lain</button>
+      </div>
+    </section>
+  </div>
 </main>
 
-<footer>
-  <div class="ornament" aria-hidden="true"><span class="orn-line"></span><span class="orn-star">✦</span><span class="orn-line"></span></div>
-  <p>FUTURE · gescnc.eu.org · Dibangun dari nol · Cloudflare Pages + Gemini</p>
+<footer class="foot">
+  <p>FUTURE · tradisi &amp; refleksi diri, bukan vonis. Ilustrasi tarot RWS 1909 karya Pamela Colman Smith (domain publik). Bintang dari katalog HYG; garis konstelasi resmi IAU.</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+<script src="assets/starfield/stars.js" defer></script>
+<script src="assets/starfield/constellations.js" defer></script>
+<script src="data/tarot-major.js" defer></script>
+<script src="data/tarot-major-b.js" defer></script>
+<script src="data/tarot-wands.js" defer></script>
+<script src="data/tarot-cups.js" defer></script>
+<script src="data/tarot-swords.js" defer></script>
+<script src="data/tarot-pentacles.js" defer></script>
+<script src="data/zodiac-a.js" defer></script>
+<script src="data/zodiac-b.js" defer></script>
+<script src="data/shio-a.js" defer></script>
+<script src="data/shio-b.js" defer></script>
+<script src="data/shio-c.js" defer></script>
+<script src="data/weton-a.js" defer></script>
+<script src="data/weton-b.js" defer></script>
+<script src="data/elements.js" defer></script>
+<script src="data/numerologi.js" defer></script>
 <script src="app.js" defer></script>
+<script type="module" src="js/three-main.js"></script>
 </body>
 </html>
