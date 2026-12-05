@@ -534,7 +534,7 @@ if (typeof module !== "undefined" && module.exports) {
         "</div>" +
         '<div class="tarot-face tarot-back">' +
         '<span class="tarot-posisi">' + esc(p.posisi) + "</span>" +
-        '<img class="tarot-img' + (p.reversed ? " reversed" : "") + '" onerror="this.style.display='none'" src="' + BASE + 'assets/tarot/' + esc(p.card.slug) + '.webp" width="600" height="1040" alt="Kartu ' + esc(p.card.nama) + " Rider–Waite–Smith 1909" + (p.reversed ? ", posisi terbalik" : "") + '" loading="lazy" decoding="async">' +
+        '<img class="tarot-img' + (p.reversed ? " reversed" : "") + '" onerror="this.remove()" src="' + BASE + 'assets/tarot/' + esc(p.card.slug) + '.webp" width="600" height="1040" alt="Kartu ' + esc(p.card.nama) + " Rider–Waite–Smith 1909" + (p.reversed ? ", posisi terbalik" : "") + '" loading="lazy" decoding="async">' +
         '<h3 class="tarot-nama">' + esc(p.card.nama) + (p.reversed ? ' <span class="tarot-terbalik">· terbalik</span>' : "") + "</h3>" +
         '<p class="tarot-tafsir">' + esc(posisiTeks) + "</p>" +
         "</div></div>";
