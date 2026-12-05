@@ -350,9 +350,9 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
       const shardMat = new THREE.MeshStandardMaterial({ color: 0xd4af6a, metalness: 1, roughness: 0.22, envMapIntensity: 1.7, transparent: true, opacity: 0.55, emissive: 0x2a1f08 });
       shardMat.userData.base = 0.55;
       const shards = [];
-      for (let i = 0; i < 4; i++) {
-        const sh = new THREE.Mesh(new THREE.OctahedronGeometry(2 + Math.random() * 1.5, 0), shardMat);
-        sh.position.set(-70 + i * 46, -20 + (i % 2) * 40, -90 - i * 22);
+      for (let i = 0; i < 2; i++) {
+        const sh = new THREE.Mesh(new THREE.OctahedronGeometry(1.5 + Math.random() * 1, 0), shardMat);
+        sh.position.set(-95 + i * 190, -30 + (i % 2) * 55, -100 - i * 30);
         sh.userData.ph = i * 1.7;
         shards.push(sh); group.add(sh);
       }

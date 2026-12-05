@@ -9,7 +9,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{color-scheme:dark;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(7,8,15,.55),rgba(7,8,15,.3) 60%,rgba(7,8,15,.12))}
+body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(7,8,15,.74),rgba(7,8,15,.45) 60%,rgba(7,8,15,.18))}
 body{
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg0);color:var(--cream);
   font-size:17px;line-height:1.7;overflow-x:hidden;color-scheme:dark;
