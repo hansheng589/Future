@@ -24,7 +24,7 @@ Hari ini: ${today}. Nama: ${name}. Tanggal lahir: ${birthdate}.
 Hasil perhitungan (sudah dihitung dengan benar, jangan dihitung ulang):
 ${JSON.stringify(calc, null, 2)}
 
-Tulis narasi dalam 4-5 paragraf dengan judul kecil: 1) Watak dan karakter inti, 2) Kekuatan dan tantangan, 3) Cinta, relasi, dan pekerjaan, 4) Prediksi dan langkah ke depan (bulan-bulan mendatang, realistis dan membumi). Sebutkan secara alami zodiak, shio, weton, elemen, numerologi, dan kartu tarotnya sebagai bagian dari cerita, bukan daftar. Akhiri dengan satu kalimat penutup yang menguatkan. Panjang total sekitar 350-500 kata.`;
+Tulis narasi dalam 4-5 paragraf dengan judul kecil: 1) Watak dan karakter inti, 2) Kekuatan dan tantangan, 3) Cinta, relasi, dan pekerjaan, 4) Prediksi dan langkah ke depan (bulan-bulan mendatang, realistis dan membumi). Sebutkan secara alami zodiak, shio, weton, elemen, numerologi, dan kartu tarotnya sebagai bagian dari cerita, bukan daftar. Wajib sebutkan angka numerologinya secara eksplisit — Destiny, Soul Urge, dan Personality beserta artinya — dan ketiga kartu tarot beserta maknanya, jangan hanya menyinggungnya secara umum. Akhiri dengan satu kalimat penutup yang menguatkan. Panjang total sekitar 350-500 kata.`;
 }
 
 async function callGemini(model, key, prompt) {
