@@ -347,12 +347,12 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
       const s1 = particleLayer(Math.round(n * 0.6), 1.8, 0xfacc15, glowTex, 0.95);
       const s2 = particleLayer(Math.round(n * 0.4), 2.6, 0xfde68a, glowTex, 0.85);
       layers.push(s1, s2); group.add(s1.pts, s2.pts);
-      const shardMat = new THREE.MeshStandardMaterial({ color: 0xd4af6a, metalness: 1, roughness: 0.22, envMapIntensity: 1.7, transparent: true, opacity: 1, emissive: 0x2a1f08 });
-      shardMat.userData.base = 1;
+      const shardMat = new THREE.MeshStandardMaterial({ color: 0xd4af6a, metalness: 1, roughness: 0.22, envMapIntensity: 1.7, transparent: true, opacity: 0.55, emissive: 0x2a1f08 });
+      shardMat.userData.base = 0.55;
       const shards = [];
-      for (let i = 0; i < 4; i++) {
-        const sh = new THREE.Mesh(new THREE.OctahedronGeometry(4 + Math.random() * 3, 0), shardMat);
-        sh.position.set(-70 + i * 46, -20 + (i % 2) * 40, -70 - i * 22);
+      for (let i = 0; i < 2; i++) {
+        const sh = new THREE.Mesh(new THREE.OctahedronGeometry(1.5 + Math.random() * 1, 0), shardMat);
+        sh.position.set(-95 + i * 190, -30 + (i % 2) * 55, -100 - i * 30);
         sh.userData.ph = i * 1.7;
         shards.push(sh); group.add(sh);
       }
@@ -366,11 +366,11 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
       // Tanah: debu halus + batu-batu melayang pelan
       const dust = particleLayer(n, 2.8, 0xd4a373, glowTex, 0.8);
       layers.push(dust); group.add(dust.pts);
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0x6b5a44, metalness: 0.25, roughness: 0.85, envMapIntensity: 0.6, transparent: true, opacity: 1 });
-      rockMat.userData.base = 1;
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x6b5a44, metalness: 0.25, roughness: 0.85, envMapIntensity: 0.6, transparent: true, opacity: 0.6 });
+      rockMat.userData.base = 0.6;
       const rocks = [];
       for (let i = 0; i < 5; i++) {
-        const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(5 + Math.random() * 6, 0), rockMat);
+        const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(3 + Math.random() * 3, 0), rockMat);
         rk.position.set(-80 + i * 40, -30 + (i % 3) * 34, -60 - i * 26);
         rk.rotation.set(Math.random() * 3, Math.random() * 3, 0);
         rk.userData.ph = i * 2.1;

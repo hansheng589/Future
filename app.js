@@ -602,7 +602,21 @@ if (typeof module !== "undefined" && module.exports) {
     btn.setAttribute("aria-busy", "true");
     form.classList.add("loading");
     const btnText = btn.textContent;
-    btn.textContent = "Merangkai pembacaanmu…";
+    btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Membaca bintang…';
+    const loadStarted = Date.now();
+    let btnRestored = false;
+    const restoreBtn = () => {
+      if (btnRestored) return;
+      btnRestored = true;
+      const wait = Math.max(0, 900 - (Date.now() - loadStarted));
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.removeAttribute("aria-busy");
+        form.classList.remove("loading");
+        btn.textContent = btnText;
+      }, wait);
+    };
+    const restoreTimer = setTimeout(restoreBtn, 30000);
 
     try {
       const data = calculateAll(name, birth);
@@ -637,15 +651,13 @@ if (typeof module !== "undefined" && module.exports) {
         if (!lastData || lastData.name !== data.name || lastData.birth !== data.birth) return;
         text(synEl, res.text);
         text(metaEl, res.meta);
-      });
+      }).catch(() => { /* Gemini gagal: biarkan narasi deterministik */ })
+        .finally(() => { clearTimeout(restoreTimer); restoreBtn(); });
     } catch (err) {
       showError("Terjadi kesalahan saat menghitung pembacaan. Periksa kembali nama dan tanggal lahirmu, lalu coba lagi.");
       console.error(err);
-    } finally {
-      btn.disabled = false;
-      btn.removeAttribute("aria-busy");
-      form.classList.remove("loading");
-      btn.textContent = btnText;
+      clearTimeout(restoreTimer);
+      restoreBtn();
     }
   }
 
@@ -693,6 +705,29 @@ if (typeof module !== "undefined" && module.exports) {
     });
   }
 
+  /* Tahap 1 — Hero premium: floating label + parallax kartu (nonaktif bila reduced-motion). */
+  function initHero() {
+    document.querySelectorAll("#readForm .field").forEach((f) => {
+      const inp = f.querySelector("input");
+      if (!inp) return;
+      const sync = () => f.classList.toggle("filled", inp.type === "date" || !!inp.value);
+      inp.addEventListener("input", sync);
+      inp.addEventListener("change", sync);
+      sync();
+    });
+    const heroEl = document.getElementById("ch0");
+    if (!heroEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    heroEl.addEventListener("mousemove", (e) => {
+      const r = heroEl.getBoundingClientRect();
+      heroEl.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      heroEl.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    });
+    heroEl.addEventListener("mouseleave", () => {
+      heroEl.style.setProperty("--mx", 0);
+      heroEl.style.setProperty("--my", 0);
+    });
+  }
+
   function init() {
     initMotion();
     initRealtime();
@@ -711,6 +746,7 @@ if (typeof module !== "undefined" && module.exports) {
         $("birthInput").value = h[2];
       } catch (e) { /* abaikan */ }
     }
+    initHero();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
