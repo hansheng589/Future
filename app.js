@@ -516,15 +516,20 @@ if (typeof module !== "undefined" && module.exports) {
 
   /* Kecilkan font tafsir otomatis sampai seluruh teks muat di kartu (maks. 402 karakter). */
   function fitTafsir() {
-    document.querySelectorAll(".tarot-tafsir").forEach((el) => {
+    const els = Array.from(document.querySelectorAll(".tarot-tafsir")).filter((el) => el.clientHeight);
+    if (!els.length) return;
+    /* Ukur tiap kartu, lalu pakai ukuran TERKECIL yang muat untuk semuanya — supaya ketiga kartu seragam. */
+    let minSize = 0.72;
+    els.forEach((el) => {
       el.style.fontSize = "";
-      if (!el.clientHeight) return;
       let size = 0.72;
-      while (el.scrollHeight > el.clientHeight + 2 && size > 0.50) {
+      while (el.scrollHeight > el.clientHeight + 2 && size > 0.55) {
         size -= 0.02;
         el.style.fontSize = size.toFixed(2) + "rem";
       }
+      if (size < minSize) minSize = size;
     });
+    els.forEach((el) => { el.style.fontSize = minSize.toFixed(2) + "rem"; });
   }
   function renderThreeCards(three) {
     const row = $("tarotRow");
