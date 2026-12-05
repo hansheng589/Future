@@ -1,99 +1,198 @@
+/* FUTURE — Midnight Gold.
+   Latar tengah malam + emas, serif Cormorant Garamond untuk judul,
+   Plus Jakarta Sans untuk isi. Latar ikut --element-glow (di-set JS). */
 :root{
-  --bg:#0b0714; --bg2:#150b26; --panel:rgba(24,15,43,.82); --panel2:rgba(38,24,64,.72);
-  --text:#f3ecff; --muted:#b9a8d6; --gold:#e8b94a; --gold2:#f6d47c;
-  --violet:#8b5cf6; --violet2:#c084fc; --border:rgba(232,185,74,.28);
-  --radius:20px; --shadow:0 18px 50px rgba(0,0,0,.55);
+  --bg:#07060e; --bg2:#0d0a19;
+  --panel:#14101f; --panel2:#1a1429;
+  --ink:#efe7d3; --muted:#a89e8c; --muted2:#8d8471;
+  --gold:#d4af37; --gold2:#f1d27a; --gold-deep:#9a7b1e; --cream:#f5ead0;
+  --line:rgba(212,175,55,.34); --line-soft:rgba(212,175,55,.16);
+  --element-glow:#f97316;
+  --radius:20px; --shadow:0 24px 60px rgba(0,0,0,.6);
+  --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans:"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0; min-height:100vh; color:var(--text);
-  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  background:radial-gradient(1100px 600px at 80% -10%,#3b1d6e 0%,transparent 55%),
-    radial-gradient(900px 500px at 0% 20%,#1d3a5f 0%,transparent 50%),
-    linear-gradient(180deg,var(--bg),var(--bg2) 60%,#0a0612);
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.6;
+  background:var(--bg);
   overflow-x:hidden;
 }
-#bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.95}
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none;
+h1,h2,h3,.logo,.card-title,.tarot-back h4,.letter-sign{font-family:var(--serif)}
+::selection{background:var(--gold); color:#1c1206}
+
+/* ---------- lapisan latar ---------- */
+#tint{position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(1000px 620px at 78% -10%, var(--element-glow), transparent 58%),
+    radial-gradient(820px 520px at 8% 108%, var(--element-glow), transparent 55%);
+  opacity:.17; transition:opacity .9s ease}
+#bg3d{position:fixed; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; opacity:.95}
+#stars{position:fixed; inset:0; z-index:1; pointer-events:none;
   background-image:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 32% 68%,#ffe9a8,transparent),
   radial-gradient(1.5px 1.5px at 68% 18%,#fff,transparent),radial-gradient(1px 1px at 82% 44%,#c4b5fd,transparent),
   radial-gradient(1px 1px at 48% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 78%,#fff,transparent),
   radial-gradient(1px 1px at 22% 88%,#f6d47c,transparent),radial-gradient(1px 1px at 58% 38%,#fff,transparent);
   animation:twinkle 4s ease-in-out infinite alternate}
-@keyframes twinkle{from{opacity:.45}to{opacity:1}}
-.aurora{position:fixed;inset:-20% -10% auto;height:60vh;z-index:0;pointer-events:none;filter:blur(60px);opacity:.5;
-  background:conic-gradient(from 180deg at 50% 0%,#7c3aed,#db2777,#f59e0b,#22d3ee,#7c3aed);
-  animation:aurora 18s linear infinite}
+@keyframes twinkle{from{opacity:.4}to{opacity:.95}}
+.aurora{position:fixed; inset:-20% -10% auto; height:60vh; z-index:1; pointer-events:none; filter:blur(70px); opacity:.28;
+  background:conic-gradient(from 180deg at 50% 0%, #d4af37, #7c3aed, #f59e0b, #22d3ee, #d4af37);
+  animation:aurora 22s linear infinite}
 @keyframes aurora{to{transform:rotate(360deg)}}
-.topbar,.hero,.form-card,.results,.how,footer{position:relative;z-index:1}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;max-width:1080px;margin:0 auto}
-.logo{font-weight:900;letter-spacing:.22em;font-size:1.15rem}
-.logo span{background:linear-gradient(90deg,var(--gold2),#fff,var(--violet2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.badge{background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:8px 12px;font-size:.8rem;color:var(--gold2)}
-main{max-width:1080px;margin:0 auto;padding:0 20px 40px}
-.hero{padding:28px 0 18px;text-align:center}
-.eyebrow{color:var(--gold2);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;font-weight:700;margin:0 0 12px}
-h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.02;margin:0 0 14px;font-weight:900}
-.gold{background:linear-gradient(90deg,var(--gold),#fff2c2,var(--violet2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{max-width:680px;margin:0 auto;color:#ddd2f5;font-size:1.05rem;line-height:1.65}
-.realtime{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:760px;margin:24px auto 0}
-.realtime div{background:var(--panel);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px;text-align:left;backdrop-filter:blur(8px)}
-.realtime small{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
-.realtime strong{font-size:.95rem}
-.form-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:24px;max-width:680px;margin:18px auto 0;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
-.form-card h2{margin:0 0 6px;font-size:1.5rem}
-.hint{color:var(--muted);margin:0 0 18px;font-size:.92rem;line-height:1.5}
-label{display:block;font-weight:700;font-size:.9rem;margin:14px 0 6px}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.32);color:var(--text);font-size:1rem;outline:none}
-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,185,74,.25)}
-button[type=submit]{width:100%;margin-top:20px;padding:15px;border:none;border-radius:14px;cursor:pointer;font-size:1.05rem;font-weight:900;color:#241203;
-  background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#c98a1b);box-shadow:0 10px 30px rgba(232,185,74,.35);transition:transform .2s,box-shadow .2s}
-button[type=submit]:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 16px 38px rgba(232,185,74,.5)}
-button[type=submit]:disabled{opacity:.6;cursor:wait;transform:none}
-.form-note{color:#fda4af;min-height:1.2em;margin:10px 0 0;font-size:.9rem}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:center}
-.chips span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 10px;font-size:.8rem}
-.results{margin-top:28px}
+.topbar,.hero,.form-card,.results,.how,footer{position:relative; z-index:2}
+
+/* ---------- ikon SVG ---------- */
+.ic{width:1em; height:1em; vertical-align:-.12em; fill:none; stroke:currentColor}
+.card-icon .ic{width:34px; height:34px}
+.ic-inline{width:1.1em; height:1.1em; vertical-align:-.18em}
+
+/* ---------- topbar ---------- */
+.topbar{display:flex; justify-content:space-between; align-items:center; padding:18px 20px; max-width:1080px; margin:0 auto}
+.logo{font-weight:700; letter-spacing:.28em; font-size:1.2rem; color:var(--cream); display:flex; align-items:center; gap:8px}
+.logo .ic{color:var(--gold2); width:1.1em; height:1.1em}
+.logo span{background:linear-gradient(90deg,var(--gold2),#fff8e0,var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.badge{background:rgba(20,16,31,.8); border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:.8rem; color:var(--gold2); backdrop-filter:blur(8px)}
+
+/* ---------- hero ---------- */
+main{max-width:1080px; margin:0 auto; padding:0 20px 40px}
+.hero{padding:34px 0 18px; text-align:center}
+.eyebrow{color:var(--gold2); letter-spacing:.18em; text-transform:uppercase; font-size:.7rem; font-weight:700; margin:0 0 14px}
+h1{font-size:clamp(2.7rem,8vw,4.9rem); line-height:1.02; margin:0 0 10px; font-weight:700; color:var(--cream)}
+.gold{background:linear-gradient(92deg,var(--gold2) 0%,#fff3c4 45%,var(--gold) 80%); -webkit-background-clip:text; background-clip:text; color:transparent}
+.orn{display:flex; align-items:center; gap:14px; color:var(--gold); margin:14px auto 6px; max-width:280px}
+.orn::before,.orn::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--line)); }
+.orn::after{background:linear-gradient(90deg,var(--line),transparent)}
+.orn span{font-size:.85rem}
+.lede{max-width:660px; margin:0 auto; color:#d8cfba; font-size:1.04rem; line-height:1.7}
+.realtime{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; max-width:780px; margin:26px auto 0}
+.realtime div{background:rgba(20,16,31,.72); border:1px solid rgba(255,255,255,.08); border-top:2px solid var(--line); border-radius:14px; padding:13px 14px; text-align:left; backdrop-filter:blur(8px)}
+.realtime small{display:block; color:var(--muted); font-size:.7rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:2px}
+.realtime strong{font-size:.93rem; color:var(--cream); display:flex; align-items:center; gap:6px}
+.realtime strong .ic{color:var(--gold2); width:1.05em; height:1.05em}
+
+/* ---------- form ---------- */
+.form-card{background:linear-gradient(180deg,rgba(26,20,40,.88),rgba(15,11,26,.92)); border:1px solid var(--line); border-radius:24px; padding:28px 26px; max-width:680px; margin:20px auto 0; box-shadow:var(--shadow); backdrop-filter:blur(12px); position:relative}
+.form-card::before{content:""; position:absolute; inset:8px; border:1px solid var(--line-soft); border-radius:18px; pointer-events:none}
+.form-card h2{margin:0 0 6px; font-size:1.9rem; color:var(--cream)}
+.hint{color:var(--muted); margin:0 0 18px; font-size:.92rem; line-height:1.55}
+label{display:block; font-weight:700; font-size:.88rem; margin:16px 0 6px; color:var(--cream)}
+input{width:100%; padding:14px 16px; border-radius:12px; border:1px solid rgba(255,255,255,.16); background:rgba(7,6,14,.55); color:var(--ink); font-size:1rem; font-family:var(--sans); outline:none; transition:border-color .2s, box-shadow .2s}
+input:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.25)}
+input[type=date]{color-scheme:dark}
+button[type=submit]{width:100%; margin-top:22px; padding:16px; border:none; border-radius:14px; cursor:pointer; font-size:1.05rem; font-weight:800; font-family:var(--sans); color:#241703;
+  background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#a8842a); box-shadow:0 12px 32px rgba(212,175,55,.35); transition:transform .2s, box-shadow .2s}
+button[type=submit]:hover{transform:translateY(-2px); box-shadow:0 18px 40px rgba(212,175,55,.5)}
+button[type=submit]:disabled{opacity:.6; cursor:wait; transform:none}
+.form-note{color:#fda4af; min-height:1.2em; margin:10px 0 0; font-size:.9rem}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; justify-content:center}
+.chips span{background:rgba(212,175,55,.07); border:1px solid var(--line-soft); border-radius:999px; padding:6px 11px; font-size:.78rem; color:var(--gold2)}
+
+/* ---------- hasil ---------- */
+.results{margin-top:30px}
 .hidden{display:none}
-.results-head{text-align:center;margin-bottom:20px}
-.results-head h2{margin:0;font-size:2rem}
+.results-head{text-align:center; margin-bottom:22px}
+.results-head h2{margin:0; font-size:2.3rem; color:var(--cream)}
 .muted{color:var(--muted)} .small{font-size:.85rem}
-.effect-line{margin-top:8px}
-.synthesis{background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(232,185,74,.14));border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
-.synthesis h3{margin:0 0 10px;color:var(--gold2)}
-.synthesis-text{white-space:pre-line;line-height:1.8;font-size:1.03rem;margin:0}
-.cards-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
-.card{background:var(--panel);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:20px;backdrop-filter:blur(8px);transition:transform .25s,border-color .25s,box-shadow .25s}
-.card:hover{transform:translateY(-4px);border-color:var(--border);box-shadow:var(--shadow)}
-.card-icon{font-size:2rem}
-.card h3{margin:8px 0 4px;font-size:1rem;color:var(--gold2)}
-.card-title{font-size:1.25rem;font-weight:800;margin:0 0 8px}
-.card p{line-height:1.6;margin:0 0 8px}
-.tarot-section{margin-top:24px;background:var(--panel);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:22px}
-.tarot-section h3{margin:0 0 8px}
-.tarot-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
-.tarot-card{perspective:1200px;min-height:260px;cursor:pointer}
-.tarot-inner{position:relative;width:100%;height:100%;min-height:260px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.effect-line{margin-top:10px}
+.effect-line .ic{color:var(--gold2); width:1.1em; height:1.1em}
+#effectLabel{color:var(--gold2)}
+
+/* surat sintesis */
+.letter{position:relative; background:linear-gradient(180deg,#f9f0dc,#f0e2bf); color:#2c2210; border-radius:8px; padding:38px 30px 26px; box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 0 0 1px #d9c08a; margin-top:26px}
+.letter::before{content:""; position:absolute; inset:11px; border:1px solid rgba(154,123,30,.5); border-radius:5px; pointer-events:none}
+.letter-seal{position:absolute; top:-19px; left:50%; transform:translateX(-50%); width:38px; height:38px; border-radius:50%; background:radial-gradient(circle at 35% 30%, var(--gold2), var(--gold-deep)); color:#fff8e0; display:grid; place-items:center; font-size:1rem; box-shadow:0 6px 18px rgba(0,0,0,.45); border:2px solid #f9f0dc}
+.letter h3{margin:0; font-size:1.9rem; color:#6d5312; text-align:center}
+.letter-sub{text-align:center; color:#8a7440; font-size:.82rem; letter-spacing:.1em; text-transform:uppercase; margin:6px 0 20px}
+.synthesis-text{font-family:var(--serif); font-size:1.3rem; line-height:1.85; white-space:pre-line; margin:0; color:#33270f}
+.synthesis-text::first-letter{font-family:var(--serif); font-weight:700; font-size:3.4em; line-height:.78; float:left; padding:8px 12px 0 0; color:var(--gold-deep)}
+#synthesisMeta{color:#8a7440; margin:16px 0 0}
+.letter-sign{font-family:var(--serif); font-size:1.25rem; font-style:italic; text-align:right; color:#6d5312; margin:14px 0 0}
+
+/* kartu hasil — masing-masing punya karakter sendiri */
+.cards-grid{display:grid; grid-template-columns:1fr; gap:14px; margin-top:22px}
+.card{--card-accent:var(--gold); position:relative; overflow:hidden; border-radius:var(--radius); padding:24px 22px; border:1px solid rgba(255,255,255,.09);
+  background:linear-gradient(165deg, rgba(20,16,31,.92), rgba(12,9,20,.94));
+  box-shadow:0 14px 34px rgba(0,0,0,.4); transition:transform .25s, border-color .25s, box-shadow .25s}
+.card::before{content:""; position:absolute; inset:0 0 auto; height:3px; background:linear-gradient(90deg, transparent, var(--card-accent), transparent)}
+.card::after{content:""; position:absolute; right:-34px; top:-34px; width:120px; height:120px; border-radius:50%;
+  background:radial-gradient(circle, var(--card-accent), transparent 68%); opacity:.16; pointer-events:none}
+.card:hover{transform:translateY(-4px); border-color:var(--line); box-shadow:var(--shadow)}
+.card-icon{width:64px; height:64px; border-radius:50%; display:grid; place-items:center; margin-bottom:14px;
+  color:var(--card-accent); border:1px solid var(--card-accent);
+  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.08), transparent 60%)}
+.card h3{margin:0 0 4px; font-size:.82rem; font-family:var(--sans); font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--card-accent)}
+.card-title{font-size:1.5rem; font-weight:700; margin:0 0 8px; color:var(--cream)}
+.card p{line-height:1.65; margin:0 0 8px}
+.card .small{margin:0}
+.card--zodiac{--card-accent:#93a7ff}
+.card--shio{--card-accent:#e0655a; border-color:rgba(224,101,90,.28)}
+.card--shio .card-icon{border-radius:12px; transform:rotate(-3deg)}
+.card--weton{--card-accent:#5ec8b8}
+.card--weton .card-icon{border-radius:14px 14px 14px 4px}
+.card--element{--card-accent:var(--element-glow)}
+.card--element .card-icon{border-radius:50%; box-shadow:0 0 26px -4px var(--card-accent)}
+.card--numo{--card-accent:#b78cff}
+.card--numo .card-title{font-family:var(--serif); font-size:2rem}
+.card--tarot{--card-accent:var(--gold2); border:1px solid var(--line)}
+.card--tarot .card-icon{border-radius:8px; border-width:2px}
+
+/* tarot */
+.tarot-section{margin-top:26px; background:linear-gradient(180deg,rgba(26,20,40,.85),rgba(15,11,26,.92)); border:1px solid rgba(255,255,255,.09); border-radius:var(--radius); padding:26px 22px}
+.tarot-section h3{margin:0 0 8px; font-size:1.5rem; color:var(--cream)}
+.tarot-section h3 .ic{color:var(--gold2)}
+.tarot-row{display:grid; grid-template-columns:1fr; gap:14px; margin-top:18px}
+.tarot-card{perspective:1200px; min-height:300px; cursor:pointer; outline:none}
+.tarot-card:focus-visible .tarot-inner{box-shadow:0 0 0 3px var(--gold)}
+.tarot-inner{position:relative; width:100%; height:100%; min-height:300px; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .tarot-card.flipped .tarot-inner{transform:rotateY(180deg)}
-.tarot-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;border:1px solid var(--border)}
-.tarot-front{background:linear-gradient(160deg,#2a1650,#120a24);box-shadow:inset 0 0 0 6px rgba(232,185,74,.14),var(--shadow)}
-.tarot-front .big{font-size:3rem}
-.tarot-back{transform:rotateY(180deg);background:linear-gradient(160deg,#f6d47c,#b8860b 55%,#3b1d6e);color:#1c1030}
-.tarot-back.reversed{filter:hue-rotate(180deg) brightness(.85)}
-.tarot-back h4{margin:0;font-size:1.05rem}
-.tarot-back .pos{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
-.tarot-back p{font-size:.85rem;line-height:1.5;margin:0}
-.tarot-back .orient{font-size:.75rem;font-weight:800}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:center}
-.ghost-btn{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:11px 18px;cursor:pointer;font-weight:700}
-.ghost-btn:hover{border-color:var(--gold);color:var(--gold2)}
-.how{margin-top:28px;background:var(--panel);border-radius:var(--radius);padding:22px;border:1px solid rgba(255,255,255,.08)}
-.how ol{line-height:1.7;padding-left:20px}
-footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.85rem}
+.tarot-face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; text-align:center}
+.tarot-front{background:linear-gradient(160deg,#221744,#100a22 70%); border:1px solid var(--line); box-shadow:inset 0 0 0 5px rgba(212,175,55,.12), 0 18px 40px rgba(0,0,0,.5); color:var(--gold2)}
+.tarot-orn{width:72%; height:auto; color:var(--gold2); opacity:.95}
+.tarot-front .tarot-pos-label{font-family:var(--serif); font-size:1.15rem; letter-spacing:.08em; color:var(--cream)}
+.tarot-back{transform:rotateY(180deg); background:linear-gradient(165deg,#f6d47c,#caa14a 55%,#8a6a1d); color:#241703; border:1px solid #f1d27a; box-shadow:inset 0 0 0 5px rgba(122,90,20,.35), 0 18px 40px rgba(0,0,0,.5)}
+.tarot-back.reversed{filter:hue-rotate(160deg) brightness(.82)}
+.tarot-back h4{margin:0; font-size:1.35rem; font-weight:700}
+.tarot-back .pos{font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; font-weight:800; color:#5c430c}
+.tarot-back p{font-size:.92rem; line-height:1.55; margin:0; font-family:var(--serif); font-size:1.05rem}
+.tarot-back .orient{font-size:.75rem; font-weight:800; letter-spacing:.08em}
+.actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; justify-content:center}
+.ghost-btn{background:transparent; color:var(--ink); border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:12px 20px; cursor:pointer; font-weight:700; font-family:var(--sans); font-size:.92rem}
+.ghost-btn:hover{border-color:var(--gold); color:var(--gold2)}
+
+/* cara kerja */
+.how{margin-top:30px; background:rgba(20,16,31,.8); border-radius:var(--radius); padding:26px 24px; border:1px solid rgba(255,255,255,.08)}
+.how h3{margin:0 0 14px; font-size:1.6rem; color:var(--cream)}
+.how ol{list-style:none; counter-reset:step; line-height:1.7; padding:0; margin:0}
+.how li{counter-increment:step; position:relative; padding-left:52px; margin-bottom:14px}
+.how li::before{content:counter(step); position:absolute; left:0; top:2px; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); color:var(--gold2); font-family:var(--serif); font-size:1.25rem; font-weight:700; display:grid; place-items:center; background:rgba(212,175,55,.08)}
+.how li strong{color:var(--cream)}
+footer{text-align:center; color:var(--muted); padding:28px 16px 44px; font-size:.85rem}
+
+/* ---------- animasi masuk ---------- */
 .reveal{animation:rise .7s ease both}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@media(min-width:640px){.realtime{grid-template-columns:repeat(4,1fr)}.cards-grid{grid-template-columns:repeat(2,1fr)}}
+@keyframes rise{from{opacity:0; transform:translateY(16px)}to{opacity:1; transform:none}}
+#results.play .reveal{animation:rise .8s cubic-bezier(.2,.7,.2,1) both; animation-delay:var(--d,0s)}
+#results.play .synthesis{--d:.05s}
+#results.play .results-head{--d:0s}
+#results.play .cards-grid .card:nth-child(1){--d:.15s}
+#results.play .cards-grid .card:nth-child(2){--d:.25s}
+#results.play .cards-grid .card:nth-child(3){--d:.35s}
+#results.play .cards-grid .card:nth-child(4){--d:.45s}
+#results.play .cards-grid .card:nth-child(5){--d:.55s}
+#results.play .cards-grid .card:nth-child(6){--d:.65s}
+#results.play .tarot-section{--d:.78s}
+#results.play .actions{--d:.9s}
+
+:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+@media(min-width:640px){.realtime{grid-template-columns:repeat(4,1fr)}.cards-grid{grid-template-columns:repeat(2,1fr)}.tarot-row{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:900px){.cards-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:560px){.tarot-row{grid-template-columns:1fr}.tarot-card,.tarot-inner{min-height:220px}.hero{padding-top:12px}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:560px){
+  .hero{padding-top:16px}
+  .form-card{padding:24px 20px}
+  .letter{padding:34px 20px 22px}
+  .synthesis-text{font-size:1.18rem}
+  .tarot-card,.tarot-inner{min-height:280px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important; transition-duration:.01ms!important}}
