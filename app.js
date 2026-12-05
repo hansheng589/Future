@@ -165,15 +165,11 @@ function wetonWatak(neptu){
 
 /* ---------- Elemen Feng Shui Wu Xing ---------- */
 const ELEMENTS={
-  Kayu:{icon:'🌿',svg:'e-kayu',color:'#4ade80',desc:'Tumbuh, kreatif, dan fleksibel seperti pohon. Kamu berkembang lewat belajar dan ide baru.',support:'Air',balance:'Logam',cycle:'Kayu melahirkan Api · Kayu mengendalikan Tanah'},
-  Api:{icon:'🔥',svg:'e-api',color:'#f97316',desc:'Hangat, berani, dan penuh semangat. Kamu menyala saat memimpin dan menginspirasi.',support:'Kayu',balance:'Air',cycle:'Api melahirkan Tanah · Api mengendalikan Logam'},
-  Tanah:{icon:'⛰️',svg:'e-tanah',color:'#d4a373',desc:'Stabil, sabar, dan dapat diandalkan. Kamu adalah fondasi yang menenangkan.',support:'Api',balance:'Kayu',cycle:'Tanah melahirkan Logam · Tanah mengendalikan Air'},
-  Logam:{icon:'⚙️',svg:'e-logam',color:'#facc15',desc:'Tegas, terstruktur, dan presisi. Kamu memotong yang tidak perlu dan menjaga standar.',support:'Tanah',balance:'Api',cycle:'Logam melahirkan Air · Logam mengendalikan Kayu'},
-  Air:{icon:'💧',svg:'e-air',color:'#38bdf8',desc:'Fleksibel, intuitif, dan dalam. Kamu mengalir melewati rintangan dengan tenang.',support:'Logam',balance:'Tanah',cycle:'Air melahirkan Kayu · Air mengendalikan Api'}};
-/* Peta nama → id simbol SVG di index.html (sprite inline). */
-const ZODIAC_SVG={Capricorn:'z-capricorn',Aquarius:'z-aquarius',Pisces:'z-pisces',Aries:'z-aries',Taurus:'z-taurus',Gemini:'z-gemini',Cancer:'z-cancer',Leo:'z-leo',Virgo:'z-virgo',Libra:'z-libra',Scorpio:'z-scorpio',Sagitarius:'z-sagitarius'};
-const SHIO_SVG={Tikus:'s-tikus',Kerbau:'s-kerbau',Macan:'s-macan',Kelinci:'s-kelinci',Naga:'s-naga',Ular:'s-ular',Kuda:'s-kuda',Kambing:'s-kambing',Monyet:'s-monyet',Ayam:'s-ayam',Anjing:'s-anjing',Babi:'s-babi'};
-function iconSVG(id){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#'+id+'"/></svg>'; }
+  Kayu:{icon:'🌿',color:'#4ade80',desc:'Tumbuh, kreatif, dan fleksibel seperti pohon. Kamu berkembang lewat belajar dan ide baru.',support:'Air',balance:'Logam',cycle:'Kayu melahirkan Api · Kayu mengendalikan Tanah'},
+  Api:{icon:'🔥',color:'#f97316',desc:'Hangat, berani, dan penuh semangat. Kamu menyala saat memimpin dan menginspirasi.',support:'Kayu',balance:'Air',cycle:'Api melahirkan Tanah · Api mengendalikan Logam'},
+  Tanah:{icon:'⛰️',color:'#d4a373',desc:'Stabil, sabar, dan dapat diandalkan. Kamu adalah fondasi yang menenangkan.',support:'Api',balance:'Kayu',cycle:'Tanah melahirkan Logam · Tanah mengendalikan Air'},
+  Logam:{icon:'⚙️',color:'#facc15',desc:'Tegas, terstruktur, dan presisi. Kamu memotong yang tidak perlu dan menjaga standar.',support:'Tanah',balance:'Api',cycle:'Logam melahirkan Air · Logam mengendalikan Kayu'},
+  Air:{icon:'💧',color:'#38bdf8',desc:'Fleksibel, intuitif, dan dalam. Kamu mengalir melewati rintangan dengan tenang.',support:'Logam',balance:'Tanah',cycle:'Air melahirkan Kayu · Air mengendalikan Api'}};
 function getElement(birthYear){
   const last=birthYear%10;
   let name;
@@ -210,98 +206,194 @@ function deterministicSynthesis(c){
 }
 
 /* ---------- efek 3D: Three.js partikel per elemen + bintang zodiak ---------- */
+const REDUCED_MOTION=(typeof window.matchMedia==='function')&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ELEMENT_FX={
-  Api:{color:0xff6b1a,color2:0xffc46b,count:900,up:true,size:0.09,desc:'Api — partikel oranye naik seperti bara, dengan glow hangat.'},
-  Air:{color:0x38bdf8,color2:0x7dd3fc,count:900,up:false,size:0.07,desc:'Air — partikel biru mengalir seperti gelombang yang tenang.'},
-  Kayu:{color:0x4ade80,color2:0xa3e635,count:700,up:false,size:0.08,desc:'Kayu — partikel hijau jatuh perlahan seperti daun.'},
-  Logam:{color:0xfacc15,color2:0xfff7ae,count:700,up:true,size:0.06,desc:'Logam — kilau emas yang berkedip seperti percikan logam.'},
-  Tanah:{color:0xd4a373,color2:0x8d6e63,count:600,up:false,size:0.1,desc:'Tanah — debu coklat hangat yang melayang pelan.'}};
-let fx={scene:null,camera:null,renderer:null,points:null,stars:null,element:'Api',velocities:null,basePositions:null,raf:0};
+  Api:{color:0xff6b1a,color2:0xffc46b,count:900,up:true,size:0.085,bg:'#d94f14',desc:'Api — bara oranye naik perlahan dengan pendar hangat yang hidup.'},
+  Air:{color:0x38bdf8,color2:0x7dd3fc,count:900,up:false,size:0.075,bg:'#1d6fbf',desc:'Air — riak biru mengalir tenang seperti gelombang di kedalaman.'},
+  Kayu:{color:0x4ade80,color2:0xa3e635,count:700,up:false,size:0.085,bg:'#2c8a55',desc:'Kayu — helai hijau berguguran perlahan seperti daun di angin.'},
+  Logam:{color:0xfacc15,color2:0xfff7ae,count:700,up:true,size:0.07,bg:'#b8891c',desc:'Logam — percikan emas berkedip seperti kilau logam yang dipoles.'},
+  Tanah:{color:0xd4a373,color2:0x8d6e63,count:600,up:false,size:0.1,bg:'#7a5c3a',desc:'Tanah — debu coklat hangat melayang pelan di cahaya senja.'}};
+let fx={scene:null,camera:null,renderer:null,clouds:[],fades:[],glowTex:null,stars:null,element:'Api',raf:0,rotX:0,rotY:0,tRotX:0,tRotY:0,reduced:false};
+function hexToRgba(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+function makeGlowTexture(){ /* sprite pendar lembut untuk partikel & bintang */
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const g=c.getContext('2d');
+  const grad=g.createRadialGradient(32,32,0,32,32,32);
+  grad.addColorStop(0,'rgba(255,255,255,1)');
+  grad.addColorStop(0.3,'rgba(255,255,255,.55)');
+  grad.addColorStop(0.65,'rgba(255,255,255,.12)');
+  grad.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=grad; g.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+}
 function initThree(){
   const canvas=$('#bg3d');
   if(!canvas||typeof THREE==='undefined'){ return; }
   try{
     const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
     renderer.setSize(window.innerWidth,window.innerHeight);
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,100);
     camera.position.z=9;
-    fx={...fx,scene,camera,renderer};
+    fx={...fx,scene,camera,renderer,reduced:REDUCED_MOTION};
     fx.glowTex=makeGlowTexture();
     buildStars(); setElementEffect('Api');
     window.addEventListener('resize',()=>{ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); });
-    window.addEventListener('mousemove',(e)=>{ if(fx.scene){ fx.scene.rotation.y=(e.clientX/window.innerWidth-0.5)*0.25; fx.scene.rotation.x=(e.clientY/window.innerHeight-0.5)*-0.12; } });
-    const tick=()=>{ fx.raf=requestAnimationFrame(tick); if(document.hidden) return; animateParticles(); if(fx.stars) fx.stars.rotation.y+=0.0004; renderer.render(scene,camera); };
+    window.addEventListener('mousemove',(e)=>{ fx.tRotY=(e.clientX/window.innerWidth-0.5)*0.22; fx.tRotX=(e.clientY/window.innerHeight-0.5)*-0.1; },{passive:true});
+    const tick=()=>{
+      fx.raf=requestAnimationFrame(tick);
+      if(!fx.reduced){
+        fx.rotY+=(fx.tRotY-fx.rotY)*0.045; fx.rotX+=(fx.tRotX-fx.rotX)*0.045;
+        fx.scene.rotation.y=fx.rotY; fx.scene.rotation.x=fx.rotX;
+        stepFades(); animateParticles();
+        if(fx.stars) fx.stars.rotation.y+=0.0004;
+      }
+      renderer.render(scene,camera);
+    };
     tick();
   }catch(e){ /* latar CSS tetap jalan tanpa WebGL */ }
 }
 function buildStars(){
-  const n=350, pos=new Float32Array(n*3);
-  for(let i=0;i<n;i++){ pos[i*3]=(Math.random()-0.5)*40; pos[i*3+1]=(Math.random()-0.5)*24; pos[i*3+2]=(Math.random()-0.5)*10-4; }
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  const m=new THREE.PointsMaterial({color:0xffffff,size:0.05,transparent:true,opacity:0.9});
-  const stars=new THREE.Points(g,m); fx.scene.add(stars); fx.stars=stars;
+  const mk=(n,size,spread,opacity,tint)=>{
+    const pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){ pos[i*3]=(Math.random()-0.5)*spread[0]; pos[i*3+1]=(Math.random()-0.5)*spread[1]; pos[i*3+2]=(Math.random()-0.5)*10-4; }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const m=new THREE.PointsMaterial({color:tint,size,transparent:true,opacity,map:fx.glowTex,depthWrite:false,blending:THREE.AdditiveBlending});
+    return new THREE.Points(g,m);
+  };
+  const group=new THREE.Group();
+  group.add(mk(220,0.055,[44,26],0.85,0xffffff));
+  group.add(mk(130,0.1,[40,24],0.5,0xffe6b0));
+  fx.scene.add(group); fx.stars=group;
 }
-function makeGlowTexture(){
-  const c=document.createElement('canvas'); c.width=c.height=64;
-  const g=c.getContext('2d');
-  const gr=g.createRadialGradient(32,32,0,32,32,32);
-  gr.addColorStop(0,'rgba(255,255,255,1)');
-  gr.addColorStop(0.35,'rgba(255,255,255,.55)');
-  gr.addColorStop(1,'rgba(255,255,255,0)');
-  g.fillStyle=gr; g.fillRect(0,0,64,64);
-  return new THREE.CanvasTexture(c);
-}
+const FX_SCALE=(window.innerWidth<640)?0.68:1; /* partikel lebih sedikit di HP (performa) */
 function setElementEffect(element){
   fx.element=element;
   const label=$('#effectLabel'), desc=$('#effectDesc');
-  if(label) label.innerHTML=iconSVG(ELEMENTS[element].svg)+' '+element;
+  if(label) label.textContent=element;
   if(desc) desc.textContent=ELEMENT_FX[element].desc;
   document.documentElement.style.setProperty('--element-glow',ELEMENTS[element].color);
-  if(!fx.scene||typeof THREE==='undefined') return;
   const cfg=ELEMENT_FX[element];
-  const isMobile=window.innerWidth<560;
-  const count=Math.round(cfg.count*(isMobile?0.55:1));
-  const pos=new Float32Array(count*3), vel=new Float32Array(count), col=new Float32Array(count*3);
-  const c1=new THREE.Color(cfg.color), c2=new THREE.Color(cfg.color2);
-  for(let i=0;i<count;i++){
-    pos[i*3]=(Math.random()-0.5)*22; pos[i*3+1]=(Math.random()-0.5)*14; pos[i*3+2]=(Math.random()-0.5)*6;
-    vel[i]=0.008+Math.random()*0.03;
-    const c=Math.random()<0.5?c1:c2; col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
-  }
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  g.setAttribute('color',new THREE.BufferAttribute(col,3));
-  const m=new THREE.PointsMaterial({size:cfg.size*(isMobile?1.3:1),map:fx.glowTex,vertexColors:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
-  const pts=new THREE.Points(g,m);
-  fx.scene.add(pts);
-  if(fx.points){ fx.fading={old:fx.points,start:performance.now()}; } /* cross-fade 600ms */
-  fx.points=pts; fx.basePositions=pos.slice(); fx.velocities=vel; fx.fadeStart=performance.now();
+  document.documentElement.style.setProperty('--element-tint',hexToRgba(cfg.bg,.16));
+  document.documentElement.style.setProperty('--element-tint-soft',hexToRgba(cfg.bg,.06));
+  if(!fx.scene||typeof THREE==='undefined') return;
+  /* awan lama memudar halus lalu dilepas (cross-fade antar elemen) */
+  fx.clouds.forEach(cl=>{
+    if(fx.reduced){ fx.scene.remove(cl.points); cl.points.geometry.dispose(); cl.points.material.dispose(); return; }
+    fx.fades.push({mat:cl.points.material,to:0,dur:950,then:()=>{ fx.scene.remove(cl.points); cl.points.geometry.dispose(); cl.points.material.dispose(); }});
+  });
+  fx.clouds=[];
+  /* dua lapis partikel untuk kedalaman: dekat (besar-terang) & jauh (kecil-redup) */
+  const mkCloud=(count,size,opacity,spread,velScale)=>{
+    const pos=new Float32Array(count*3), vel=new Float32Array(count), col=new Float32Array(count*3), amp=new Float32Array(count);
+    const c1=new THREE.Color(cfg.color), c2=new THREE.Color(cfg.color2);
+    for(let i=0;i<count;i++){
+      pos[i*3]=(Math.random()-0.5)*spread[0]; pos[i*3+1]=(Math.random()-0.5)*spread[1]; pos[i*3+2]=(Math.random()-0.5)*6;
+      vel[i]=(0.006+Math.random()*0.028)*velScale;
+      amp[i]=0.4+Math.random()*1.6;
+      const c=Math.random()<0.5?c1:c2; col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    const m=new THREE.PointsMaterial({size,vertexColors:true,transparent:true,opacity:0,map:fx.glowTex,depthWrite:false,blending:THREE.AdditiveBlending});
+    const points=new THREE.Points(g,m);
+    fx.scene.add(points);
+    const cl={points,vel,amp,opacity,phase:Math.random()*Math.PI*2,ready:false};
+    fx.clouds.push(cl);
+    if(fx.reduced){ m.opacity=opacity; cl.ready=true; }
+    else fx.fades.push({mat:m,to:opacity,dur:1200,then:()=>{ cl.ready=true; }});
+  };
+  const total=Math.round(cfg.count*FX_SCALE);
+  const near=Math.round(total*0.28), far=total-near;
+  mkCloud(near,cfg.size*2.7,0.95,[15,10],1.15);
+  mkCloud(far,cfg.size*1.05,0.5,[24,15],0.8);
+}
+function stepFades(){ /* tween kemunculan/pemudaman partikel */
+  const now=performance.now();
+  fx.fades=fx.fades.filter(f=>{
+    if(f.t0===undefined){ f.t0=now; f.from=f.mat.opacity; }
+    const k=Math.min(1,(now-f.t0)/f.dur);
+    const e=1-Math.pow(1-k,3);
+    f.mat.opacity=f.from+(f.to-f.from)*e;
+    if(k>=1){ if(f.then) f.then(); return false; }
+    return true;
+  });
 }
 function animateParticles(){
-  if(!fx.points) return;
-  const now=performance.now();
-  if(fx.fading){ /* cross-fade antar elemen: lama memudar, baru muncul */
-    const p=Math.min(1,(now-fx.fading.start)/600);
-    fx.fading.old.material.opacity=0.9*(1-p);
-    fx.points.material.opacity=0.9*p;
-    if(p>=1){ fx.scene.remove(fx.fading.old); fx.fading.old.geometry.dispose(); fx.fading.old.material.dispose(); fx.fading=null; }
-  } else if(fx.points.material.opacity<0.9){
-    fx.points.material.opacity=Math.min(0.9,fx.points.material.opacity+0.04);
+  if(!fx.clouds.length) return;
+  const t=Date.now()*0.001, el=fx.element;
+  for(const cl of fx.clouds){
+    const p=cl.points.geometry.attributes.position.array;
+    for(let i=0;i<p.length;i+=3){
+      const k=i/3, v=cl.vel[k], a=cl.amp[k];
+      if(el==='Api'){ p[i+1]+=v; p[i]+=Math.sin(t*1.8+a*7+k)*0.006*a; if(p[i+1]>7.5) p[i+1]=-7.5; }
+      else if(el==='Air'){ p[i]+=Math.sin(t*1.2+k*0.06)*0.014*a; p[i+1]+=Math.cos(t*0.9+k*0.04)*0.007-0.0045; if(p[i+1]<-7.5) p[i+1]=7.5; }
+      else if(el==='Kayu'){ p[i+1]-=v*0.6; p[i]+=Math.sin(t*0.9+a*5)*0.011*a; if(p[i+1]<-7.5) p[i+1]=7.5; }
+      else if(el==='Logam'){ p[i+1]+=Math.sin(t*0.7+k)*0.004; p[i]+=Math.cos(t*0.5+k)*0.005; if(p[i+1]>7.5) p[i+1]=-7.5; }
+      else { p[i+1]-=v*0.3; p[i]+=Math.sin(t*0.4+a*4)*0.004*a; if(p[i+1]<-7.5) p[i+1]=7.5; }
+    }
+    cl.points.geometry.attributes.position.needsUpdate=true;
+    cl.points.rotation.y+=0.0005;
+    if(el==='Logam'&&cl.ready){ cl.points.material.opacity=cl.opacity*(0.62+0.38*Math.sin(t*2.6+cl.phase)); }
   }
-  const p=fx.points.geometry.attributes.position.array;
-  const el=fx.element, cfg=ELEMENT_FX[el];
-  const t=Date.now()*0.001;
-  for(let i=0;i<p.length;i+=3){
-    if(el==='Api'){ p[i+1]+=fx.velocities[i/3]; p[i]+=Math.sin(t*2+i)*0.004; if(p[i+1]>7) p[i+1]=-7; }
-    else if(el==='Air'){ p[i]+=Math.sin(t*1.4+i*0.05)*0.012; p[i+1]+=Math.cos(t+i*0.03)*0.006-0.004; if(p[i+1]<-7) p[i+1]=7; }
-    else if(el==='Kayu'){ p[i+1]-=fx.velocities[i/3]*0.7; p[i]+=Math.sin(t+i)*0.008; if(p[i+1]<-7) p[i+1]=7; }
-    else if(el==='Logam'){ const tw=0.6+0.4*Math.sin(t*3+i); p[i+1]+=Math.sin(t*0.8+i)*0.004; p[i]+=Math.cos(t*0.6+i)*0.004; void tw; if(p[i+1]>7) p[i+1]=-7; }
-    else { p[i+1]-=fx.velocities[i/3]*0.35; p[i]+=Math.sin(t*0.5+i)*0.003; if(p[i+1]<-7) p[i+1]=7; }
+}
+
+/* ---------- ikon visual: konstelasi zodiak, medali shio, glyph elemen (blueprint §5.2) ---------- */
+const CONSTELLATIONS={
+  Aries:{s:[[28,80,2.2],[50,56,2.6],[68,50,2.2],[90,60,1.8]],l:[[0,1],[1,2],[2,3]],d:[[58,44,1.2],[76,42,1.2]]},
+  Taurus:{s:[[38,84,2.2],[58,62,2.8],[74,66,2.4],[40,36,2.2],[88,40,2.2]],l:[[0,1],[1,2],[1,3],[2,4]],d:[[60,48,1.1]]},
+  Gemini:{s:[[44,30,2.2],[46,52,1.8],[42,72,1.8],[46,92,2.2],[76,26,2.2],[74,48,1.8],[78,68,1.8],[74,88,2.2]],l:[[0,1],[1,2],[2,3],[4,5],[5,6],[6,7],[0,4]],d:[[60,58,1.2]]},
+  Cancer:{s:[[60,28,2.6],[60,58,2],[36,84,2.2],[84,80,2.2]],l:[[0,1],[1,2],[1,3]],d:[[48,66,1.1],[72,64,1.1]]},
+  Leo:{s:[[88,30,2],[78,22,2.2],[66,20,2.6],[54,26,2.2],[50,40,2.4],[44,62,2],[58,84,2.2],[82,78,2.2]],l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]],d:[[38,50,1.1]]},
+  Virgo:{s:[[28,48,2],[44,38,2.4],[60,44,2.6],[76,52,2.2],[56,68,1.8],[72,86,2.2]],l:[[0,1],[1,2],[2,3],[2,4],[4,5]],d:[[50,58,1.1],[84,40,1.1]]},
+  Libra:{s:[[60,36,2.6],[38,64,2.2],[82,64,2.2],[30,88,1.8],[90,88,1.8]],l:[[0,1],[0,2],[1,2],[1,3],[2,4]],d:[]},
+  Scorpio:{s:[[26,34,2],[36,46,2.4],[44,26,2],[48,42,1.8],[48,58,2],[60,68,2],[70,78,2],[80,88,2.4],[88,80,2],[84,68,1.8]],l:[[0,1],[2,3],[3,4],[1,4],[4,5],[5,6],[6,7],[7,8],[8,9]],d:[]},
+  Sagittarius:{s:[[56,24,2.2],[36,48,2.4],[56,38,2.2],[76,48,2.4],[20,62,2],[92,60,2],[42,74,2],[70,74,2]],l:[[1,2],[2,3],[1,4],[3,5],[1,6],[3,7],[6,7],[0,2]],d:[]},
+  Capricorn:{s:[[22,58,2.2],[42,46,2.4],[66,44,2.4],[88,54,2.2],[94,38,1.8],[84,30,1.8],[14,48,1.8]],l:[[0,1],[1,2],[2,3],[3,4],[4,5],[0,6]],d:[[54,36,1.1]]},
+  Aquarius:{s:[[30,32,2.2],[46,48,2.4],[40,64,2],[56,78,2.4],[50,92,1.8],[58,36,2],[72,50,2.2],[66,66,1.8],[82,80,2]],l:[[0,1],[1,2],[2,3],[3,4],[5,6],[6,7],[7,8]],d:[]},
+  Pisces:{s:[[28,46,2.2],[60,74,2.4],[92,38,2.2]],l:[[0,1],[1,2]],c:[[28,46,10],[92,38,10]],d:[[36,56,1.1],[82,48,1.1],[60,62,1.2]]}};
+function zodiacIconSVG(name){
+  const cfg=CONSTELLATIONS[name];
+  if(!cfg) return null;
+  let bright=0;
+  cfg.s.forEach((p,i)=>{ if(p[2]>cfg.s[bright][2]) bright=i; });
+  let svg='<svg viewBox="0 0 120 120" class="constellation" role="img" aria-hidden="true" focusable="false">';
+  svg+='<circle cx="60" cy="60" r="52" fill="rgba(158,197,255,.05)"/>';
+  if(cfg.c) cfg.c.forEach(([x,y,r])=>{ svg+=`<circle class="c-line" cx="${x}" cy="${y}" r="${r}"/>`; });
+  if(cfg.l.length){
+    const path=cfg.l.map(([a,b])=>{ const p1=cfg.s[a], p2=cfg.s[b]; return `M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}`; }).join('');
+    svg+=`<path class="c-line" d="${path}"/>`;
   }
-  fx.points.geometry.attributes.position.needsUpdate=true;
-  fx.points.rotation.y+=0.0006;
+  cfg.d.forEach(([x,y,r])=>{ svg+=`<circle class="c-star c-star--dim" cx="${x}" cy="${y}" r="${r||1.1}"/>`; });
+  cfg.s.forEach(([x,y,r])=>{ svg+=`<circle class="c-star" cx="${x}" cy="${y}" r="${r}"/>`; });
+  const b=cfg.s[bright];
+  svg+=`<path class="c-spark" d="M${b[0]} ${b[1]-7}V${b[1]+7}M${b[0]-7} ${b[1]}H${b[0]+7}"/>`;
+  svg+='</svg>';
+  return svg;
+}
+const SHIO_HANZI={Tikus:'鼠',Kerbau:'牛',Macan:'虎',Kelinci:'兔',Naga:'龙',Ular:'蛇',Kuda:'马',Kambing:'羊',Monyet:'猴',Ayam:'鸡',Anjing:'狗',Babi:'猪'};
+function shioIconSVG(animal){
+  const zi=SHIO_HANZI[animal];
+  if(!zi) return null;
+  let dots='';
+  for(let i=0;i<12;i++){ const a=i*Math.PI/6, x=(60+49*Math.sin(a)).toFixed(1), y=(60-49*Math.cos(a)).toFixed(1); dots+=`<circle class="m-dot" cx="${x}" cy="${y}" r="1.4"/>`; }
+  return `<svg viewBox="0 0 120 120" class="shio-medal" role="img" aria-hidden="true" focusable="false">`+
+    `<circle class="m-ring" cx="60" cy="60" r="55"/><circle class="m-ring2" cx="60" cy="60" r="47"/>`+
+    `<circle class="m-core" cx="60" cy="60" r="40"/>${dots}`+
+    `<text class="m-hanzi" x="60" y="60" text-anchor="middle" dominant-baseline="central">${zi}</text></svg>`;
+}
+const ELEMENT_GLYPHS={
+  Api:'<path class="gl" d="M60 16 C69 34 87 46 85 68 C83.5 88 72.5 100 60 100 C47.5 100 36.5 88 35 68 C33.8 52 44 45 49 31 C52.5 41 57.5 44 60 37 C62.5 44 57 28 60 16 Z"/><circle class="gd" cx="45" cy="82" r="1.7"/><circle class="gd" cx="77" cy="86" r="1.4"/><circle class="gd" cx="60" cy="106" r="1.7"/>',
+  Air:'<path class="gl" d="M60 14 C76 38 88 55 88 71 A28 28 0 1 1 32 71 C32 55 44 38 60 14 Z"/><path class="gl gl-thin" d="M47 73 C47 82 52.5 89.5 60 92"/><circle class="gd" cx="76" cy="30" r="1.5"/><circle class="gd" cx="36" cy="96" r="1.4"/>',
+  Kayu:'<path class="gl" d="M27 91 C30 52 56 26 94 22 C92 60 66 87 27 91 Z"/><path class="gl gl-thin" d="M36 82 C52 66 70 48 90 26 M50 68 L47 78 M62 56 L59 66 M73 45 L70 54"/>',
+  Logam:'<path class="gl" d="M42 32 L78 32 L96 58 L60 100 L24 58 Z"/><path class="gl gl-thin" d="M24 58 L96 58 M42 32 L52 58 L60 100 M78 32 L68 58 L60 100 M52 58 L68 58"/>',
+  Tanah:'<path class="gl" d="M14 94 L42 42 L56 66 L76 28 L106 94 Z"/><path class="gl gl-thin" d="M42 42 L49 56 M76 28 L66 50 M14 94 L106 94"/><circle class="gl gl-thin" cx="90" cy="20" r="8"/>'};
+function elementIconSVG(name){
+  const g=ELEMENT_GLYPHS[name];
+  if(!g) return null;
+  return `<svg viewBox="0 0 120 120" class="element-glyph" role="img" aria-hidden="true" focusable="false">${g}</svg>`;
 }
 
 /* ---------- UI ---------- */
@@ -309,33 +401,106 @@ function renderRealtime(){
   const now=new Date();
   $('#todayBadge').textContent=fmtDateID(now);
   $('#rtToday').textContent=fmtDateID(now);
-  const shio=getShio(now); $('#rtShio').innerHTML=`${iconSVG(SHIO_SVG[shio.animal])} ${shio.animal} ${shio.element} (${shio.lunarYear})`;
-  const z=getZodiac(now); $('#rtZodiac').innerHTML=`${iconSVG(ZODIAC_SVG[z.name])} ${z.name}`;
+  const shio=getShio(now); $('#rtShio').textContent=`${shio.animal} ${shio.element} (${shio.lunarYear})`;
+  const z=getZodiac(now); $('#rtZodiac').textContent=z.name;
   const w=getWeton(now); $('#rtWeton').textContent=`${w.name} · Neptu ${w.neptu}`;
+}
+const TAROT_EMBLEMS={
+  Tongkat:'<path class="tbe-g" d="M16 34 L31 13 M20 27 L16 24 M24 20 L27 23"/><circle class="tbe-f" cx="32" cy="11" r="1.6"/>',
+  Piala:'<path class="tbe-g" d="M14 15 H34 L30.5 25 A7.2 7.2 0 0 1 17.5 25 Z M24 32 V37 M17 37 H31"/>',
+  Pedang:'<path class="tbe-g" d="M24 6 L27.5 24 L24 42 L20.5 24 Z M16.5 24 H31.5 M24 24 V16"/><circle class="tbe-f" cx="24" cy="8.5" r="1.5"/>',
+  Koin:'<circle class="tbe-g" cx="24" cy="24" r="13"/><path class="tbe-g" d="M24 15.5 L26.8 21.2 L32.5 24 L26.8 26.8 L24 32.5 L21.2 26.8 L15.5 24 L21.2 21.2 Z"/>'};
+function tarotEmblemSVG(card){
+  const inner=card.arcana==='Major'
+    ? '<path class="tbe-g" d="M24 10 L27.5 20.5 L38 24 L27.5 27.5 L24 38 L20.5 27.5 L10 24 L20.5 20.5 Z"/><circle class="tbe-f" cx="24" cy="24" r="2.4"/>'
+    : (TAROT_EMBLEMS[card.suit]||TAROT_EMBLEMS.Koin);
+  return `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="tbe-ring" cx="24" cy="24" r="21"/>${inner}</svg>`;
+}
+function tarotBackSVG(card){
+  /* Punggung kartu: SATU SVG ornamen emas penuh — bingkai ganda, kisi diagonal,
+     sudut flourish, mandala bintang 8 di atas piringan gelap, bulan sabit.
+     Tanpa id/defs agar aman dipakai berulang; bintik deterministik dari nama kartu. */
+  const ix=26,iy=30,iw=198,ih=340;
+  const seg=(x1,y1,x2,y2)=>`<line class="to-lattice" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  let lattice='';
+  for(let d=-400;d<650;d+=25){ /* garis miring y=x+d dipotong kotak dalam */
+    const x1=Math.max(ix,iy-d),x2=Math.min(ix+iw,iy+ih-d);
+    if(x2>x1) lattice+=seg(x1,x1+d,x2,x2+d);
+  }
+  for(let d=-400;d<650;d+=25){ /* garis miring lawan y=d-x */
+    const x1=Math.max(ix,d-iy-ih),x2=Math.min(ix+iw,d-iy);
+    if(x2>x1) lattice+=seg(x1,d-x1,x2,d-x2);
+  }
+  let s=(hashStr(card.name)%2147483646)||1;
+  const rnd=()=>{ s=(s*48271)%2147483647; return s/2147483647; };
+  let dots='';
+  for(let i=0;i<18;i++){
+    const x=ix+8+rnd()*(iw-16),y=iy+8+rnd()*(ih-16);
+    if(Math.hypot(x-125,y-202)<96) continue; /* jauhkan dari mandala */
+    dots+=`<circle class="to-dot${rnd()<.35?' to-dot--dim':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.9+rnd()).toFixed(2)}"/>`;
+  }
+  return '<svg class="tf-ornament" viewBox="0 0 250 400" aria-hidden="true" focusable="false">'+
+    '<rect class="to-strong" x="9" y="9" width="232" height="382" rx="9"/>'+
+    '<rect class="to-soft to-dash" x="16" y="16" width="218" height="368" rx="6"/>'+
+    lattice+dots+
+    '<g class="to-corner">'+
+    '<path d="M22 54 C22 35 35 22 54 22"/><circle cx="24" cy="24" r="1.7"/>'+
+    '<path d="M196 22 C215 22 228 35 228 54"/><circle cx="226" cy="24" r="1.7"/>'+
+    '<path d="M22 346 C22 365 35 378 54 378"/><circle cx="24" cy="376" r="1.7"/>'+
+    '<path d="M228 346 C228 365 215 378 196 378"/><circle cx="226" cy="376" r="1.7"/></g>'+
+    '<g class="to-rays"><path d="M125 111V99 M125 293V305 M34 202H22 M216 202H228 M60.7 137.7L52.2 129.2 M189.3 137.7L197.8 129.2 M60.7 266.3L52.2 274.8 M189.3 266.3L197.8 274.8"/></g>'+
+    '<circle class="to-disc" cx="125" cy="202" r="84"/>'+
+    '<circle class="to-strong" cx="125" cy="202" r="76"/>'+
+    '<circle class="to-soft to-dash" cx="125" cy="202" r="66"/>'+
+    '<circle class="to-strong" cx="125" cy="202" r="44"/>'+
+    '<rect class="to-soft" x="91" y="168" width="68" height="68"/>'+
+    '<rect class="to-soft" x="91" y="168" width="68" height="68" transform="rotate(45 125 202)"/>'+
+    '<path class="to-starfill" d="M125 160 L134 193 L167 202 L134 211 L125 244 L116 211 L83 202 L116 193 Z"/>'+
+    '<path class="to-soft" d="M125 180 L129.5 198.5 L147 202 L129.5 205.5 L125 224 L120.5 205.5 L103 202 L120.5 198.5 Z"/>'+
+    '<circle class="to-dotc" cx="125" cy="202" r="3.4"/>'+
+    '<path class="to-soft" d="M125 52 A17 17 0 1 0 125 86 A13 13 0 1 1 125 52 Z"/>'+
+    '<path class="to-dotc" d="M148 56 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2 Z"/>'+
+    '<circle class="to-dotc" cx="125" cy="316" r="2.2"/>'+
+    '<circle class="to-dot" cx="111" cy="324" r="1.4"/><circle class="to-dot" cx="139" cy="324" r="1.4"/>'+
+    '</svg>';
 }
 function tarotCardHTML(card,posLabel){
   const cls=card.reversed?' reversed':'';
   return `<div class="tarot-card" tabindex="0" role="button" aria-label="Kartu tarot ${posLabel}: ${card.name}">
     <div class="tarot-inner">
-      <div class="tarot-face tarot-front"><svg class="tarot-orn" viewBox="0 0 200 300" aria-hidden="true"><use href="#tarot-back-orn"/></svg><span class="tarot-pos-label">${posLabel}</span><span class="small muted">Klik untuk membuka</span></div>
-      <div class="tarot-face tarot-back${cls}"><span class="pos">${posLabel}</span><h4>${card.name}</h4><span class="orient">${card.reversed?'↺ Terbalik':'↻ Tegak'}</span><p>${card.meaning}</p></div>
+      <div class="tarot-face tarot-front">
+        ${tarotBackSVG(card)}
+        <span class="tf-pos">${posLabel}</span>
+        <span class="tf-brand">FUTURE</span>
+        <span class="tf-hint">Klik untuk membuka</span>
+      </div>
+      <div class="tarot-face tarot-back${cls}">
+        <span class="tb-frame"></span>
+        <span class="tb-watermark" aria-hidden="true">✦</span>
+        <span class="tb-pos">${posLabel}</span>
+        <span class="tb-emblem" aria-hidden="true">${tarotEmblemSVG(card)}</span>
+        <h4>${card.name}</h4>
+        <span class="tb-orient${card.reversed?' is-rev':''}">${card.reversed?'↺ Terbalik':'↻ Tegak'}</span>
+        <p>${card.meaning}</p>
+        <span class="tb-brand">✦ FUTURE ✦</span>
+      </div>
     </div></div>`;
 }
 function renderResults(c){
   $('#resultName').textContent=c.name;
   $('#resultMeta').textContent=`Lahir ${c.birthDay} · ${c.weton.name} · Shio ${c.shio.animal} ${c.shio.element}`;
-  $('#zodiacIcon').innerHTML=iconSVG(ZODIAC_SVG[c.zodiac.name]);
+  $('#zodiacIcon').innerHTML=zodiacIconSVG(c.zodiac.name)||c.zodiac.icon;
   $('#zodiacName').textContent=c.zodiac.name;
   $('#zodiacDesc').textContent=c.zodiac.desc;
   $('#zodiacDates').textContent=c.zodiac.dates;
-  $('#shioIcon').innerHTML=iconSVG(SHIO_SVG[c.shio.animal]);
+  $('#shioIcon').innerHTML=shioIconSVG(c.shio.animal)||c.shio.icon;
   $('#shioName').textContent=`${c.shio.animal} ${c.shio.element}`;
   $('#shioDesc').textContent=c.shio.desc;
   $('#shioDates').textContent=`Tahun Imlek ${c.shio.lunarYear} mulai ${c.shio.cny}`;
   $('#wetonName').textContent=c.weton.name;
   $('#wetonDesc').textContent=c.weton.watak;
   $('#wetonNeptu').textContent=`Neptu total ${c.weton.neptu} (${c.weton.day} ${DAY_NEPTU[c.weton.day]} + ${c.weton.pasaran} ${PASARAN_NEPTU[c.weton.pasaran]})`;
-  $('#elementIcon').innerHTML=iconSVG(c.element.svg);
+  $('#elementIcon').innerHTML=elementIconSVG(c.element.name)||c.element.icon;
   $('#elementName').textContent=c.element.name;
   $('#elementDesc').textContent=c.element.desc;
   $('#elementCycle').textContent=`${c.element.cycle} · Pendukung: ${c.element.support} · Penyeimbang: ${c.element.balance}`;
@@ -356,8 +521,6 @@ function renderResults(c){
   });
   setElementEffect(c.element.name);
   $('#results').classList.remove('hidden');
-  void $('#results').offsetWidth; /* restart animasi reveal bertahap */
-  $('#results').classList.add('play');
   $('#results').scrollIntoView({behavior:'smooth'});
 }
 async function fetchSynthesis(c){
@@ -389,7 +552,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       await fetchSynthesis(c);
     }finally{ btn.disabled=false; btn.innerHTML='<span>✦ Baca Diriku</span>'; }
   });
-  $('#againBtn').addEventListener('click',()=>{ $('#results').classList.add('hidden'); $('#results').classList.remove('play'); $('#nameInput').focus(); window.scrollTo({top:0,behavior:'smooth'}); });
+  $('#againBtn').addEventListener('click',()=>{ $('#results').classList.add('hidden'); $('#nameInput').focus(); window.scrollTo({top:0,behavior:'smooth'}); });
   $('#shareBtn').addEventListener('click',async()=>{
     const txt=`FUTURE — ${$('#resultName').textContent}\n${$('#resultMeta').textContent}\n\n${$('#synthesisText').textContent}`;
     try{ await navigator.clipboard.writeText(txt); $('#shareBtn').textContent='✓ Tersalin'; setTimeout(()=>$('#shareBtn').textContent='⧉ Salin ringkasan',2000); }
