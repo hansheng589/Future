@@ -603,6 +603,20 @@ if (typeof module !== "undefined" && module.exports) {
     form.classList.add("loading");
     const btnText = btn.textContent;
     btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Membaca bintang…';
+    const loadStarted = Date.now();
+    let btnRestored = false;
+    const restoreBtn = () => {
+      if (btnRestored) return;
+      btnRestored = true;
+      const wait = Math.max(0, 900 - (Date.now() - loadStarted));
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.removeAttribute("aria-busy");
+        form.classList.remove("loading");
+        btn.textContent = btnText;
+      }, wait);
+    };
+    const restoreTimer = setTimeout(restoreBtn, 30000);
 
     try {
       const data = calculateAll(name, birth);
@@ -637,15 +651,13 @@ if (typeof module !== "undefined" && module.exports) {
         if (!lastData || lastData.name !== data.name || lastData.birth !== data.birth) return;
         text(synEl, res.text);
         text(metaEl, res.meta);
-      });
+      }).catch(() => { /* Gemini gagal: biarkan narasi deterministik */ })
+        .finally(() => { clearTimeout(restoreTimer); restoreBtn(); });
     } catch (err) {
       showError("Terjadi kesalahan saat menghitung pembacaan. Periksa kembali nama dan tanggal lahirmu, lalu coba lagi.");
       console.error(err);
-    } finally {
-      btn.disabled = false;
-      btn.removeAttribute("aria-busy");
-      form.classList.remove("loading");
-      btn.textContent = btnText;
+      clearTimeout(restoreTimer);
+      restoreBtn();
     }
   }
 
