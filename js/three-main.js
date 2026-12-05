@@ -566,7 +566,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
           if (tx2 > 12 || ty2 > 12) { dragDecided = true; dragIs3D = tx2 > ty2 * 1.5; }
         }
         if (!dragIs3D) return;
-        userRotY = Math.max(-0.5, Math.min(0.5, userRotY + dx * 0.002)); userRotX = Math.max(-0.35, Math.min(0.35, userRotX + dy * 0.0015));
+        userRotY = Math.max(-0.35, Math.min(0.35, userRotY + dx * 0.002)); userRotX = Math.max(-0.3, Math.min(0.3, userRotX + dy * 0.0015));
         velY = Math.max(-0.025, Math.min(0.025, dx * 0.002)); velX = Math.max(-0.02, Math.min(0.02, dy * 0.0015));
       }
     }, { passive: true });
@@ -613,7 +613,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
       medalGroup.rotation.y = t * 0.5;
       wetonGroup.rotation.z = t * 0.12;
       geoGroup.rotation.z = t * 0.06;
-      if (chapter === 7) { cardGroup.rotation.y = Math.sin(t * 0.6) * 0.5; cardGroup.rotation.x = Math.sin(t * 0.4) * 0.12; }
+      if (chapter === 7) { cardGroup.rotation.y = Math.sin(t * 0.6) * 0.2; cardGroup.rotation.x = Math.sin(t * 0.4) * 0.12; }
       if (chapter === 8) tableGroup.children.forEach((c, i) => { if (c.geometry && c.geometry.type === "BoxGeometry") { c.position.y = -14 + Math.sin(t * 0.9 + i) * 0.8; c.rotation.y = Math.sin(t * 0.5 + c.userData.ph) * 0.16; } });
     }
     foilMats.forEach(m => { m.uniforms.uTime.value = t; });
@@ -632,7 +632,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     // Tahap 3 — tilt kamera mengikuti kursor (lerp) + rotasi pengguna (seret + inersia) + hover
     if (!RM) {
       px += (tpx - px) * 0.06; py += (tpy - py) * 0.06;
-      if (!dragging) { userRotY = Math.max(-0.5, Math.min(0.5, userRotY + velY)); velY *= 0.85; userRotX += velX; velX *= 0.85; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
+      if (!dragging) { userRotY = Math.max(-0.35, Math.min(0.35, userRotY + velY)); velY *= 0.85; userRotX += velX; velX *= 0.85; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
       /* Seret memutar KAMERA (orbit), bukan grup — rotasi grup per-frame rusak karena
          animasi idle menimpa rotasi dasar tiap frame sehingga hanya delta yang menempel. */
       // Hover: raycast tiap frame ke mesh utama; yang disorot membesar pelan + berdenyut saat diketuk.

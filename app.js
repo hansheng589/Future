@@ -721,6 +721,12 @@ if (typeof module !== "undefined" && module.exports) {
     const heroEl = document.getElementById("ch0");
     if (!heroEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     heroEl.style.setProperty("--mx", 0); heroEl.style.setProperty("--my", 0);
+    /* Kemiringan tiap kartu hero (dari --tilt di CSS) dibaca sekali, lalu transform ditulis langsung
+       dari JS tiap frame — lebih andal daripada mengandalkan var CSS + calc di stylesheet. */
+    const heroCards = Array.from(document.querySelectorAll(".hero-card")).map((el) => {
+      const tilt = parseFloat(getComputedStyle(el).getPropertyValue("--tilt")) || 0;
+      return { el, tilt };
+    });
     /* pointermove di WINDOW (lebih andal daripada di elemen hero — event elemen kadang tak sampai
        saat kursor bergerak cepat). Nilai --mx/--my dibaca overlay ?debug=1 untuk verifikasi. */
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
@@ -728,6 +734,9 @@ if (typeof module !== "undefined" && module.exports) {
       cx += (tx - cx) * 0.35; cy += (ty - cy) * 0.35;
       heroEl.style.setProperty("--mx", cx.toFixed(3));
       heroEl.style.setProperty("--my", cy.toFixed(3));
+      for (const { el, tilt } of heroCards) {
+        el.style.transform = "rotate(" + tilt + "deg) rotateY(" + (cx * 55).toFixed(1) + "deg) rotateX(" + (-cy * 55).toFixed(1) + "deg) translate(" + (cx * 44).toFixed(1) + "px," + (cy * 44).toFixed(1) + "px)";
+      }
       if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(apply);
       else raf = 0;
     };
