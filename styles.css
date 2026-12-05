@@ -147,17 +147,19 @@ input[type=date]{color-scheme:dark}
 .tarot-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   border-radius:12px;border:1px solid var(--gold);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:linear-gradient(160deg,#101426,#0a0c18);box-shadow:0 22px 50px -18px rgba(0,0,0,.85)}
-.tarot-back{transform:rotateY(180deg);background:#0a0c18;padding:10px}
+.tarot-back{transform:rotateY(180deg);background:#0a0c18;padding:12px 12px 14px;justify-content:flex-start;overflow-y:auto;scrollbar-width:none}
+.tarot-back::-webkit-scrollbar{display:none}
 .tarot-posisi{font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin:8px 0}
 .tarot-backdesain{font-family:'Cormorant Garamond',serif;font-size:3.4rem;color:var(--gold-deep);
   text-shadow:0 0 24px rgba(212,175,106,.5)}
 .tarot-hint{font-size:.68rem;color:var(--muted);margin-top:10px}
-.tarot-img{width:72%;max-height:64%;object-fit:contain;border-radius:8px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.6))}
+.tarot-img{width:72%;max-height:50%;object-fit:contain;border-radius:8px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.6))}
 .tarot-img.reversed{transform:rotate(180deg)}
 .tarot-nama{font-family:'Cormorant Garamond',serif;font-size:1.06rem;color:var(--gold-bright);margin-top:8px;text-align:center}
 .tarot-terbalik{font-size:.7rem;color:#ffb38a}
 .tarot-tafsir{display:none}
-@media (min-width:900px){.tarot-tafsir{display:block;font-size:.72rem;color:var(--muted);max-height:26%;overflow:hidden;text-align:center}}
+@media (min-width:900px){.tarot-tafsir{display:block;font-size:.72rem;line-height:1.5;color:var(--muted);max-height:38%;overflow-y:auto;scrollbar-width:none;text-align:center}}
+.tarot-tafsir::-webkit-scrollbar{display:none}
 @media (max-width:720px){.tarot-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
 @media (max-width:560px){.tarot-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tarot-hint{display:none}.tarot-img{width:78%}}
 .tarot-card:hover .tarot-inner{box-shadow:0 0 32px -6px var(--element-glow)}
