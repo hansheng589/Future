@@ -199,7 +199,10 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
   const cardBackTex = (() => {
     const cv = document.createElement("canvas"); cv.width = 300; cv.height = 520;
     const cx = cv.getContext("2d");
-    cx.fillStyle = "#0a0c18"; cx.fillRect(0, 0, 300, 520);
+    cx.fillStyle = "#1a2340"; cx.fillRect(0, 0, 300, 520);
+    const rg = cx.createRadialGradient(150, 260, 40, 150, 260, 300);
+    rg.addColorStop(0, "rgba(212,175,106,0.30)"); rg.addColorStop(1, "rgba(212,175,106,0)");
+    cx.fillStyle = rg; cx.fillRect(0, 0, 300, 520);
     cx.strokeStyle = "rgba(212,175,106,.9)"; cx.lineWidth = 4; cx.strokeRect(14, 14, 272, 492);
     cx.strokeStyle = "rgba(212,175,106,.45)"; cx.lineWidth = 1.5; cx.strokeRect(26, 26, 248, 468);
     cx.fillStyle = "#d4af6a"; cx.font = "120px serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
@@ -563,12 +566,13 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
           if (tx2 > 12 || ty2 > 12) { dragDecided = true; dragIs3D = tx2 > ty2 * 1.5; }
         }
         if (!dragIs3D) return;
-        userRotY += dx * 0.0035; userRotX = Math.max(-0.5, Math.min(0.5, userRotX + dy * 0.002));
-        velY = Math.max(-0.06, Math.min(0.06, dx * 0.0035)); velX = Math.max(-0.04, Math.min(0.04, dy * 0.002));
+        userRotY = Math.max(-1.0, Math.min(1.0, userRotY + dx * 0.0035)); userRotX = Math.max(-0.5, Math.min(0.5, userRotX + dy * 0.002));
+        velY = Math.max(-0.04, Math.min(0.04, dx * 0.0035)); velX = Math.max(-0.03, Math.min(0.03, dy * 0.002));
       }
     }, { passive: true });
     addEventListener("pointerdown", (e) => {
       if (isInteractiveTarget(e.target)) return;
+      e.preventDefault();
       dragging = true; dragMoved = 0; dragStartX = e.clientX; dragStartY = e.clientY; lastPX = e.clientX; lastPY = e.clientY;
       dragDecided = false; dragIs3D = e.pointerType === "mouse"; // mouse langsung; sentuh diputuskan dari arah gerak
     });
@@ -628,7 +632,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     // Tahap 3 — tilt kamera mengikuti kursor (lerp) + rotasi pengguna (seret + inersia) + hover
     if (!RM) {
       px += (tpx - px) * 0.06; py += (tpy - py) * 0.06;
-      if (!dragging) { userRotY += velY; velY *= 0.90; userRotX += velX; velX *= 0.90; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
+      if (!dragging) { userRotY = Math.max(-1.0, Math.min(1.0, userRotY + velY)); velY *= 0.85; userRotX += velX; velX *= 0.85; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
       /* Seret memutar KAMERA (orbit), bukan grup — rotasi grup per-frame rusak karena
          animasi idle menimpa rotasi dasar tiap frame sehingga hanya delta yang menempel. */
       // Hover: raycast tiap frame ke mesh utama; yang disorot membesar pelan + berdenyut saat diketuk.
@@ -638,12 +642,12 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
       const now = hits.length ? all.find((h) => h.m === hits[0].object) : null;
       if (now !== hovered) hovered = now;
       all.forEach(({ m }) => {
-        const target = (hovered && hovered.m === m) ? 1.25 : 1;
+        const target = (hovered && hovered.m === m) ? 1.35 : 1;
         const s = m.scale.x + (target - m.scale.x) * 0.12;
         m.scale.set(s, s, s);
         if (m.userData.pulse) { m.userData.pulse = Math.max(0, m.userData.pulse - 0.04); const p = 1 + m.userData.pulse * 0.12; m.scale.set(s * p, s * p, s * p); }
       });
-      if (cardGlow) cardGlow.material.opacity = 0.14 + (hovered && hovered.kind === "card7" ? 0.45 : 0);
+      if (cardGlow) { cardGlow.material.opacity = 0.22 + (hovered && hovered.kind === "card7" ? 0.5 : 0); const gs = (hovered && hovered.kind === "card7") ? 1.25 : 1; cardGlow.scale.set(85 * gs, 120 * gs, 1); }
     }
     // kamera per bab (pasif; bab 2 terbang pelan ke rasi) + tilt kursor + orbit seret
     const lookPt = new THREE.Vector3(0, 0, -60);

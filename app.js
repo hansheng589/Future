@@ -721,8 +721,8 @@ if (typeof module !== "undefined" && module.exports) {
     const heroEl = document.getElementById("ch0");
     if (!heroEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     heroEl.style.setProperty("--mx", 0); heroEl.style.setProperty("--my", 0);
-    /* pointermove (mouse + sentuh + pena) + lerp halus: kartu mengikuti kursor dengan lembut,
-       bukan melompat. Nilai --mx/--my juga dibaca overlay ?debug=1 untuk verifikasi. */
+    /* pointermove di WINDOW (lebih andal daripada di elemen hero — event elemen kadang tak sampai
+       saat kursor bergerak cepat). Nilai --mx/--my dibaca overlay ?debug=1 untuk verifikasi. */
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
     const apply = () => {
       cx += (tx - cx) * 0.35; cy += (ty - cy) * 0.35;
@@ -732,13 +732,14 @@ if (typeof module !== "undefined" && module.exports) {
       else raf = 0;
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(apply); };
-    heroEl.addEventListener("pointermove", (e) => {
+    window.addEventListener("pointermove", (e) => {
       const r = heroEl.getBoundingClientRect();
-      tx = (e.clientX - r.left) / r.width - 0.5;
-      ty = (e.clientY - r.top) / r.height - 0.5;
+      if (r.width < 10) return;
+      tx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+      ty = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
       kick();
-    });
-    heroEl.addEventListener("pointerleave", () => { tx = 0; ty = 0; kick(); });
+    }, { passive: true });
+    document.addEventListener("mouseleave", () => { tx = 0; ty = 0; kick(); });
   }
 
   function init() {
