@@ -29,18 +29,13 @@ function sanitizeCalc(calc) {
 
 function buildPrompt(name, birthdate, calc) {
   const today = new Date().toISOString().slice(0, 10);
-  return `Kamu adalah peramal refleksi diri yang hangat, jujur, dan tidak melebih-lebihkan. Tulis dalam Bahasa Indonesia yang natural, personal, dan menyentuh, seolah berbicara langsung kepada orang ini. Jangan memakai format template kaku dan jangan mengulang data mentah begitu saja — sintesiskan semuanya menjadi SATU narasi yang utuh dan mengalir.
-
-ATURAN:
-- Semua fakta harus berasal dari "Hasil perhitungan" di bawah. Jangan mengganti zodiak, shio, weton, elemen, angka, atau kartu, dan jangan mengarang tanggal, peristiwa, atau nama yang tidak ada di data.
-- Pakai bahasa awam yang gampang dibaca. Istilah seperti Destiny (angka takdir dari namamu), Soul Urge (dorongan batin), dan Personality (kesan yang dilihat orang lain) boleh dipakai, tapi sebutkan masing-masing cukup sekali saja dan langsung jelaskan artinya dengan kata sederhana. Jangan menumpuk istilah.
-- Jangan memakai judul bernomor atau daftar — tulis sebagai paragraf yang mengalir.
+  return `Kamu adalah peramal refleksi diri yang hangat, jujur, dan tidak melebih-lebihkan. Tulis dalam Bahasa Indonesia yang natural, personal, dan menyentuh, seolah berbicara langsung kepada orang ini. Jangan memakai format template kaku dan jangan mengulang data mentah begitu saja — sintesiskan semuanya menjadi SATU narasi yang utuh.
 
 Hari ini: ${today}. Nama: ${name}. Tanggal lahir: ${birthdate}.
 Hasil perhitungan (sudah dihitung dengan benar, jangan dihitung ulang):
 ${JSON.stringify(sanitizeCalc(calc), null, 2)}
 
-Tulis narasi dalam 4 paragraf: 1) Watak dan karakter inti, 2) Kekuatan dan tantangan, 3) Cinta, relasi, dan pekerjaan, 4) Prediksi dan langkah ke depan (bulan-bulan mendatang, realistis dan membumi). Sebutkan secara alami zodiak, shio, weton, elemen, angka numerologi, dan kartu tarotnya sebagai bagian dari cerita, bukan daftar. Akhiri dengan satu kalimat penutup yang menguatkan. Panjang total sekitar 350-500 kata.`;
+Tulis narasi dalam 4-5 paragraf dengan judul kecil: 1) Watak dan karakter inti, 2) Kekuatan dan tantangan, 3) Cinta, relasi, dan pekerjaan, 4) Prediksi dan langkah ke depan (bulan-bulan mendatang, realistis dan membumi). Sebutkan secara alami zodiak, shio, weton, elemen, numerologi, dan kartu tarotnya sebagai bagian dari cerita, bukan daftar. Akhiri dengan satu kalimat penutup yang menguatkan. Panjang total sekitar 350-500 kata.`;
 }
 
 async function callGemini(model, key, prompt) {
@@ -50,7 +45,7 @@ async function callGemini(model, key, prompt) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7, maxOutputTokens: 1200 },
+      generationConfig: { temperature: 0.8, maxOutputTokens: 1200 },
     }),
   });
   if (!res.ok) {
