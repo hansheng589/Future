@@ -566,8 +566,8 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
           if (tx2 > 12 || ty2 > 12) { dragDecided = true; dragIs3D = tx2 > ty2 * 1.5; }
         }
         if (!dragIs3D) return;
-        userRotY = Math.max(-1.0, Math.min(1.0, userRotY + dx * 0.0035)); userRotX = Math.max(-0.5, Math.min(0.5, userRotX + dy * 0.002));
-        velY = Math.max(-0.04, Math.min(0.04, dx * 0.0035)); velX = Math.max(-0.03, Math.min(0.03, dy * 0.002));
+        userRotY = Math.max(-0.5, Math.min(0.5, userRotY + dx * 0.002)); userRotX = Math.max(-0.35, Math.min(0.35, userRotX + dy * 0.0015));
+        velY = Math.max(-0.025, Math.min(0.025, dx * 0.002)); velX = Math.max(-0.02, Math.min(0.02, dy * 0.0015));
       }
     }, { passive: true });
     addEventListener("pointerdown", (e) => {
@@ -632,7 +632,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     // Tahap 3 — tilt kamera mengikuti kursor (lerp) + rotasi pengguna (seret + inersia) + hover
     if (!RM) {
       px += (tpx - px) * 0.06; py += (tpy - py) * 0.06;
-      if (!dragging) { userRotY = Math.max(-1.0, Math.min(1.0, userRotY + velY)); velY *= 0.85; userRotX += velX; velX *= 0.85; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
+      if (!dragging) { userRotY = Math.max(-0.5, Math.min(0.5, userRotY + velY)); velY *= 0.85; userRotX += velX; velX *= 0.85; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
       /* Seret memutar KAMERA (orbit), bukan grup — rotasi grup per-frame rusak karena
          animasi idle menimpa rotasi dasar tiap frame sehingga hanya delta yang menempel. */
       // Hover: raycast tiap frame ke mesh utama; yang disorot membesar pelan + berdenyut saat diketuk.
