@@ -156,7 +156,7 @@ input[type=date]{color-scheme:dark}
 .tarot-hint{font-size:.68rem;color:var(--muted);margin-top:10px}
 .tarot-img{width:72%;max-height:46%;object-fit:contain;border-radius:8px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.6))}
 .tarot-img.reversed{transform:rotate(180deg)}
-.tarot-nama{font-family:'Cormorant Garamond',serif;font-size:1.06rem;color:var(--gold-bright);margin-top:8px;text-align:center}
+.tarot-nama{font-family:'Cormorant Garamond',serif;font-size:1.06rem;color:var(--gold-bright);margin:8px 0 12px;text-align:center}
 .tarot-terbalik{font-size:.7rem;color:#ffb38a}
 .tarot-tafsir{display:none}
 @media (min-width:900px){.tarot-tafsir{display:block;font-size:.72rem;line-height:1.55;color:var(--muted);max-height:44%;overflow-y:auto;scrollbar-width:none;text-align:left;width:100%;text-wrap:pretty;padding:0 6px}}
