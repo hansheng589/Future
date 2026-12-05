@@ -724,7 +724,7 @@ if (typeof module !== "undefined" && module.exports) {
        bukan melompat. Nilai --mx/--my juga dibaca overlay ?debug=1 untuk verifikasi. */
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
     const apply = () => {
-      cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+      cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2;
       heroEl.style.setProperty("--mx", cx.toFixed(3));
       heroEl.style.setProperty("--my", cy.toFixed(3));
       if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(apply);

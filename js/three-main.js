@@ -563,7 +563,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
         }
         if (!dragIs3D) return;
         userRotY += dx * 0.005; userRotX = Math.max(-0.5, Math.min(0.5, userRotX + dy * 0.003));
-        velY = dx * 0.005; velX = dy * 0.003;
+        velY = Math.max(-0.08, Math.min(0.08, dx * 0.005)); velX = Math.max(-0.05, Math.min(0.05, dy * 0.003));
       }
     }, { passive: true });
     addEventListener("pointerdown", (e) => {
@@ -627,7 +627,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     // Tahap 3 — tilt kamera mengikuti kursor (lerp) + rotasi pengguna (seret + inersia) + hover
     if (!RM) {
       px += (tpx - px) * 0.06; py += (tpy - py) * 0.06;
-      if (!dragging) { userRotY += velY; velY *= 0.94; userRotX += velX; velX *= 0.94; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
+      if (!dragging) { userRotY += velY; velY *= 0.90; userRotX += velX; velX *= 0.90; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
       const ag = activeGroup();
       if (ag) {
         const pY = ag.userData.appliedRotY || 0, pX = ag.userData.appliedRotX || 0;
@@ -642,12 +642,12 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
       const now = hits.length ? all.find((h) => h.m === hits[0].object) : null;
       if (now !== hovered) hovered = now;
       all.forEach(({ m }) => {
-        const target = (hovered && hovered.m === m) ? 1.07 : 1;
+        const target = (hovered && hovered.m === m) ? 1.12 : 1;
         const s = m.scale.x + (target - m.scale.x) * 0.12;
         m.scale.set(s, s, s);
         if (m.userData.pulse) { m.userData.pulse = Math.max(0, m.userData.pulse - 0.04); const p = 1 + m.userData.pulse * 0.12; m.scale.set(s * p, s * p, s * p); }
       });
-      if (cardGlow) cardGlow.material.opacity = 0.14 + (hovered && hovered.kind === "card7" ? 0.22 : 0);
+      if (cardGlow) cardGlow.material.opacity = 0.14 + (hovered && hovered.kind === "card7" ? 0.3 : 0);
     }
     // kamera per bab (pasif; bab 2 terbang pelan ke rasi) + tilt kursor
     if (chapter === 2 && consCenter) {
