@@ -720,11 +720,12 @@ if (typeof module !== "undefined" && module.exports) {
     });
     const heroEl = document.getElementById("ch0");
     if (!heroEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    heroEl.style.setProperty("--mx", 0); heroEl.style.setProperty("--my", 0);
     /* pointermove (mouse + sentuh + pena) + lerp halus: kartu mengikuti kursor dengan lembut,
        bukan melompat. Nilai --mx/--my juga dibaca overlay ?debug=1 untuk verifikasi. */
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
     const apply = () => {
-      cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2;
+      cx += (tx - cx) * 0.35; cy += (ty - cy) * 0.35;
       heroEl.style.setProperty("--mx", cx.toFixed(3));
       heroEl.style.setProperty("--my", cy.toFixed(3));
       if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(apply);
@@ -770,7 +771,7 @@ if (typeof module !== "undefined" && module.exports) {
         const d3 = (window.FUTURE3D && window.FUTURE3D.debug) ? window.FUTURE3D.debug() : {};
         dbg.textContent = "hero --mx=" + cs.getPropertyValue("--mx") + " --my=" + cs.getPropertyValue("--my") + "\n" +
           "3D px=" + (d3.px ?? "?") + " py=" + (d3.py ?? "?") + " rotY=" + (d3.userRotY ?? "?") + " rotX=" + (d3.userRotX ?? "?") + " drag=" + (d3.dragging ?? "?") + " hover=" + (d3.hovered ?? "?") + "\n" +
-          "bab=" + (d3.chapter ?? "?") + " rotasiKartu=" + (d3.activeRotY ?? "?");
+          "bab=" + (d3.chapter ?? "?") + " rotasiKartu=" + (d3.activeRotY ?? "?") + " skalaHover=" + (d3.hoverScale ?? "?");
       };
       upd(); setInterval(upd, 500);
     }

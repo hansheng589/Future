@@ -466,15 +466,15 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     new THREE.TextureLoader().load(ASSET_BASE + slug + ".webp", (t2) => { t2.colorSpace = THREE.SRGBColorSpace; cardFoilMat.uniforms.map.value = t2; });
     foilMats.push(cardFoilMat);
     const back = new THREE.MeshStandardMaterial({ color: 0x9a7b3c, metalness: 0.9, roughness: 0.35, envMapIntensity: 1.2 });
-    const g = new THREE.BoxGeometry(21, 36.4, 0.4);
+    const g = new THREE.BoxGeometry(26, 45, 0.4);
     cardMesh = new THREE.Mesh(g, [goldEdgeMat, goldEdgeMat, goldEdgeMat, goldEdgeMat, cardFoilMat, back]);
     cardGroup.add(cardMesh);
     // Kilau lembut di belakang kartu (bukti foil bergerak saat kartu berayun pasif)
-    cardGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xd4af6a, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }));
-    cardGlow.scale.set(70, 100, 1);
+    cardGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xd4af6a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+    cardGlow.scale.set(85, 120, 1);
     cardGlow.position.set(0, 6, -12);
     cardGroup.add(cardGlow);
-    cardGroup.position.set(0, 6, -80);
+    cardGroup.position.set(innerWidth >= 900 ? 52 : 0, 6, -80);
   }
   buildCard("the-emperor");
   cardGroup.visible = false;
@@ -530,7 +530,7 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     setNumber(n) { setNumber(n); },
     setWeton(neptu) { wetonGroup.userData.neptu = neptu; },
     setElement(slug) { setElement(slug); },
-    debug() { const ag = activeGroup(); return { px: +px.toFixed(3), py: +py.toFixed(3), userRotY: +userRotY.toFixed(3), userRotX: +userRotX.toFixed(3), dragging, hovered: hovered ? hovered.kind : null, chapter, activeRotY: ag ? +ag.rotation.y.toFixed(3) : null }; }
+    debug() { const ag = activeGroup(); return { px: +px.toFixed(3), py: +py.toFixed(3), userRotY: +userRotY.toFixed(3), userRotX: +userRotX.toFixed(3), dragging, hovered: hovered ? hovered.kind : null, chapter, activeRotY: ag ? +ag.rotation.y.toFixed(3) : null, hoverScale: hovered ? +hovered.m.scale.x.toFixed(3) : null }; }
   };
 
   /* ---------- Tahap 3 — Interaksi pointer: tilt kamera, seret-putar + inersia, hover, ketuk ---------- */
@@ -563,8 +563,8 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
           if (tx2 > 12 || ty2 > 12) { dragDecided = true; dragIs3D = tx2 > ty2 * 1.5; }
         }
         if (!dragIs3D) return;
-        userRotY += dx * 0.005; userRotX = Math.max(-0.5, Math.min(0.5, userRotX + dy * 0.003));
-        velY = Math.max(-0.08, Math.min(0.08, dx * 0.005)); velX = Math.max(-0.05, Math.min(0.05, dy * 0.003));
+        userRotY += dx * 0.0035; userRotX = Math.max(-0.5, Math.min(0.5, userRotX + dy * 0.002));
+        velY = Math.max(-0.06, Math.min(0.06, dx * 0.0035)); velX = Math.max(-0.04, Math.min(0.04, dy * 0.002));
       }
     }, { passive: true });
     addEventListener("pointerdown", (e) => {
@@ -629,13 +629,8 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     if (!RM) {
       px += (tpx - px) * 0.06; py += (tpy - py) * 0.06;
       if (!dragging) { userRotY += velY; velY *= 0.90; userRotX += velX; velX *= 0.90; if (Math.abs(velY) < 0.0004) velY = 0; if (Math.abs(velX) < 0.0004) velX = 0; }
-      const ag = activeGroup();
-      if (ag) {
-        const pY = ag.userData.appliedRotY || 0, pX = ag.userData.appliedRotX || 0;
-        ag.rotation.y = ag.rotation.y - pY + userRotY;
-        ag.rotation.x = ag.rotation.x - pX + userRotX;
-        ag.userData.appliedRotY = userRotY; ag.userData.appliedRotX = userRotX;
-      }
+      /* Seret memutar KAMERA (orbit), bukan grup — rotasi grup per-frame rusak karena
+         animasi idle menimpa rotasi dasar tiap frame sehingga hanya delta yang menempel. */
       // Hover: raycast tiap frame ke mesh utama; yang disorot membesar pelan + berdenyut saat diketuk.
       raycaster.setFromCamera(pointerNDC, camera);
       const all = heroMeshes();
@@ -643,19 +638,28 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
       const now = hits.length ? all.find((h) => h.m === hits[0].object) : null;
       if (now !== hovered) hovered = now;
       all.forEach(({ m }) => {
-        const target = (hovered && hovered.m === m) ? 1.12 : 1;
+        const target = (hovered && hovered.m === m) ? 1.25 : 1;
         const s = m.scale.x + (target - m.scale.x) * 0.12;
         m.scale.set(s, s, s);
         if (m.userData.pulse) { m.userData.pulse = Math.max(0, m.userData.pulse - 0.04); const p = 1 + m.userData.pulse * 0.12; m.scale.set(s * p, s * p, s * p); }
       });
-      if (cardGlow) cardGlow.material.opacity = 0.14 + (hovered && hovered.kind === "card7" ? 0.3 : 0);
+      if (cardGlow) cardGlow.material.opacity = 0.14 + (hovered && hovered.kind === "card7" ? 0.45 : 0);
     }
-    // kamera per bab (pasif; bab 2 terbang pelan ke rasi) + tilt kursor
+    // kamera per bab (pasif; bab 2 terbang pelan ke rasi) + tilt kursor + orbit seret
+    const lookPt = new THREE.Vector3(0, 0, -60);
+    const orbitTarget = (v) => {
+      const off = v.clone().sub(lookPt);
+      const co = Math.cos(userRotY), si = Math.sin(userRotY);
+      const ox = off.x * co - off.z * si, oz = off.x * si + off.z * co;
+      off.x = ox; off.z = oz; off.y += userRotX * 40;
+      return lookPt.clone().add(off);
+    };
+    const camK = dragging ? 0.15 : 0.06;
     if (chapter === 2 && consCenter) {
-      camera.position.lerp(new THREE.Vector3(consCenter.x * 0.42 + px * 18, consCenter.y * 0.42 - py * 12, 560), 0.012);
+      camera.position.lerp(orbitTarget(new THREE.Vector3(consCenter.x * 0.42 + px * 18, consCenter.y * 0.42 - py * 12, 560)), 0.05);
     } else {
       const z = CAM_Z[chapter] != null ? CAM_Z[chapter] : 130;
-      camera.position.lerp(new THREE.Vector3(Math.sin(t * 0.08 + chapter) * 14 + px * 16, Math.cos(t * 0.06) * 8 - py * 10, z), 0.02);
+      camera.position.lerp(orbitTarget(new THREE.Vector3(Math.sin(t * 0.08 + chapter) * 14 + px * 16, Math.cos(t * 0.06) * 8 - py * 10, z)), camK);
     }
     camera.lookAt(0, 0, -60);
 
