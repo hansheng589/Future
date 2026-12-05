@@ -514,6 +514,18 @@ if (typeof module !== "undefined" && module.exports) {
     setLink("numoLink", "/numerologi/", "Buka ensiklopedia Numerologi →");
   }
 
+  /* Kecilkan font tafsir otomatis sampai seluruh teks muat di kartu (maks. 402 karakter). */
+  function fitTafsir() {
+    document.querySelectorAll(".tarot-tafsir").forEach((el) => {
+      el.style.fontSize = "";
+      if (!el.clientHeight) return;
+      let size = 0.72;
+      while (el.scrollHeight > el.clientHeight + 2 && size > 0.50) {
+        size -= 0.02;
+        el.style.fontSize = size.toFixed(2) + "rem";
+      }
+    });
+  }
   function renderThreeCards(three) {
     const row = $("tarotRow");
     if (!row || !three || !three.length) return;
@@ -532,19 +544,22 @@ if (typeof module !== "undefined" && module.exports) {
         '<span class="tarot-backdesain" aria-hidden="true">✦</span>' +
         '<span class="tarot-hint">Ketuk untuk membalik</span>' +
         "</div>" +
-        '<div class="tarot-face tarot-back">' +
+        '<div class="tarot-face tarot-back" data-lenis-prevent>' +
         '<span class="tarot-posisi">' + esc(p.posisi) + "</span>" +
         '<img class="tarot-img' + (p.reversed ? " reversed" : "") + '" onerror="this.remove()" src="' + BASE + 'assets/tarot/' + esc(p.card.slug) + '.webp" width="600" height="1040" alt="Kartu ' + esc(p.card.nama) + " Rider–Waite–Smith 1909" + (p.reversed ? ", posisi terbalik" : "") + '" loading="lazy" decoding="async">' +
         '<h3 class="tarot-nama">' + esc(p.card.nama) + (p.reversed ? ' <span class="tarot-terbalik">· terbalik</span>' : "") + "</h3>" +
-        '<p class="tarot-tafsir">' + esc(posisiTeks) + "</p>" +
+        '<p class="tarot-tafsir" data-lenis-prevent>' + esc(posisiTeks) + "</p>" +
         "</div></div>";
       const flip = () => card.classList.toggle("flipped");
       card.addEventListener("click", flip);
       card.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
       });
+      const img = card.querySelector(".tarot-img");
+      if (img) { img.addEventListener("load", fitTafsir); img.addEventListener("error", fitTafsir); }
       row.appendChild(card);
     });
+    requestAnimationFrame(fitTafsir);
   }
 
   /* ---------- Form & state ---------- */
