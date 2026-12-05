@@ -16,6 +16,17 @@ function buildFallback(calc) {
   return parts.join('\n\n');
 }
 
+/* Bersihkan data sebelum dikirim ke Gemini: buang angka perantara dan kode warna
+   (angka mentah total/vow/cons dan hex seperti #d4a373) — itu langkah hitung internal,
+   bukan ramalan, dan Gemini sebelumnya salah mengartikannya sebagai "angka karmik". */
+const COLOR_NAMES = { Kayu: 'hijau', Api: 'oranye', Tanah: 'cokelat tanah', Logam: 'emas', Air: 'biru' };
+function sanitizeCalc(calc) {
+  const c = JSON.parse(JSON.stringify(calc || {}));
+  if (c.nums) delete c.nums.raw;
+  if (c.element) { c.element.warna = COLOR_NAMES[c.element.name] || ''; delete c.element.color; }
+  return c;
+}
+
 function buildPrompt(name, birthdate, calc) {
   const today = new Date().toISOString().slice(0, 10);
   return `Kamu adalah peramal refleksi diri yang hangat, jujur, dan membumi. Tulis dalam Bahasa Indonesia yang natural dan personal, seolah berbicara langsung kepada orang ini.
@@ -24,10 +35,11 @@ ATURAN PALING PENTING — JANGAN MENGARANG:
 - Semua fakta harus berasal dari "Hasil perhitungan" di bawah. Dilarang menambah, mengubah, atau mengarang fakta baru: jangan mengganti zodiak, shio, weton, elemen, angka, atau kartu; jangan mengarang tanggal, peristiwa, atau nama yang tidak ada di data.
 - Setiap bagian narasi harus merujuk ke nilai yang konkret dari data: sebutkan angka Destiny, Soul Urge, dan Personality beserta artinya; neptu beserta rinciannya (misalnya Selasa 3 + Pon 7); kartu tarot nama dan ketiga kartu beserta posisi dan maknanya; elemen beserta siklus dan elemen pendukung/penyeimbangnya; tahun Imlek beserta tanggal mulai Tahun Baru Imlek-nya.
 - Jelaskan ARTI dari setiap nilai itu bagi orang ini — bukan sekadar menyebutnya, tapi kaitkan dengan watak, pilihan hidup, dan langkah yang nyata dan spesifik.
+- Bahasa awam: jelaskan istilah asing saat pertama kali disebut (misalnya Destiny = angka takdir dari namamu, Soul Urge = dorongan batin, Personality = kesan yang dilihat orang lain). Jangan sebutkan kode warna, angka perantara, atau istilah teknis internal — warna sebutkan dengan nama warnanya (misalnya cokelat tanah, emas, biru).
 
 Hari ini: ${today}. Nama: ${name}. Tanggal lahir: ${birthdate}.
 Hasil perhitungan (sudah dihitung dengan benar, jangan dihitung ulang):
-${JSON.stringify(calc, null, 2)}
+${JSON.stringify(sanitizeCalc(calc), null, 2)}
 
 Tulis narasi dalam 5 bagian dengan judul kecil:
 1) Watak dan karakter inti — kaitkan zodiak, weton (hari, pasaran, neptu), dan shio.
