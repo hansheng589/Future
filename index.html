@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUTURE — Kenali Dirimu, Pilih Langkahmu</title>
+<meta name="description" content="FUTURE: kenali dirimu dari nama dan tanggal lahir sesuai KTP — zodiak, shio, weton, elemen Feng Shui, numerologi, dan tarot. Disintesis AI Gemini menjadi satu narasi personal.">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+<canvas id="bg3d" aria-hidden="true"></canvas>
+<div id="stars" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="logo">✦ <span>FUTURE</span></div>
+  <div class="topbar-right"><span id="todayBadge" class="badge">—</span></div>
+</header>
+
+<main>
+  <section class="hero reveal">
+    <p class="eyebrow">Nama &amp; Tanggal Lahir · Zodiak · Shio · Weton · Feng Shui · Tarot</p>
+    <h1>Kenali dirimu,<br><span class="gold">pilih langkahmu.</span></h1>
+    <p class="lede">Masukkan nama dan tanggal lahir persis seperti di KTP. FUTURE menghitung numerologi namamu, zodiak, shio Tionghoa, weton Jawa, dan elemen Feng Shui — lalu Gemini merangkainya menjadi satu cerita tentang dirimu, bukan sekadar template.</p>
+    <div class="realtime" id="realtime">
+      <div><small>Hari ini</small><strong id="rtToday">—</strong></div>
+      <div><small>Shio tahun berjalan</small><strong id="rtShio">—</strong></div>
+      <div><small>Zodiak musim berjalan</small><strong id="rtZodiac">—</strong></div>
+      <div><small>Weton hari ini</small><strong id="rtWeton">—</strong></div>
+    </div>
+  </section>
+
+  <section class="form-card reveal" id="formCard">
+    <h2>Baca Diriku</h2>
+    <p class="hint">Data hanya dipakai di perangkatmu untuk perhitungan ini. Nama dan tanggal lahir tidak disimpan di server.</p>
+    <form id="readForm">
+      <label for="nameInput">Nama lengkap (sesuai KTP)</label>
+      <input id="nameInput" type="text" placeholder="Contoh: Budi Santoso" autocomplete="name" required minlength="2" maxlength="80">
+      <label for="birthInput">Tanggal lahir (sesuai KTP)</label>
+      <input id="birthInput" type="date" required min="1924-01-01" max="2044-12-31">
+      <button type="submit" id="readBtn"><span>✦ Baca Diriku</span></button>
+      <p class="form-note" id="formError" role="alert"></p>
+    </form>
+    <div class="chips">
+      <span>🃏 Tarot 78 kartu</span><span>☯ Wu Xing</span><span>🌙 Weton</span><span>🐉 Shio</span><span>✨ Zodiak</span>
+    </div>
+  </section>
+
+  <section id="results" class="results hidden" aria-live="polite">
+    <div class="results-head reveal">
+      <p class="eyebrow">Hasil pembacaan untuk</p>
+      <h2 id="resultName">—</h2>
+      <p id="resultMeta" class="muted">—</p>
+      <p class="effect-line">Efek latar: <strong id="effectLabel">—</strong> <span id="effectDesc" class="muted"></span></p>
+    </div>
+
+    <article class="synthesis reveal">
+      <h3>✦ Cerita Tentang Dirimu</h3>
+      <p id="synthesisText" class="synthesis-text">Menghitung…</p>
+      <p id="synthesisMeta" class="muted small"></p>
+    </article>
+
+    <div class="cards-grid">
+      <article class="card reveal" data-element-card>
+        <div class="card-icon" id="zodiacIcon">♈</div>
+        <h3>Zodiak Barat</h3>
+        <p class="card-title" id="zodiacName">—</p>
+        <p id="zodiacDesc">—</p>
+        <p class="small muted" id="zodiacDates">—</p>
+      </article>
+      <article class="card reveal" data-element-card>
+        <div class="card-icon" id="shioIcon">🐉</div>
+        <h3>Shio Tionghoa</h3>
+        <p class="card-title" id="shioName">—</p>
+        <p id="shioDesc">—</p>
+        <p class="small muted" id="shioDates">—</p>
+      </article>
+      <article class="card reveal" data-element-card>
+        <div class="card-icon">🌙</div>
+        <h3>Weton Jawa</h3>
+        <p class="card-title" id="wetonName">—</p>
+        <p id="wetonDesc">—</p>
+        <p class="small muted" id="wetonNeptu">—</p>
+      </article>
+      <article class="card reveal" data-element-card>
+        <div class="card-icon" id="elementIcon">🔥</div>
+        <h3>Elemen Feng Shui</h3>
+        <p class="card-title" id="elementName">—</p>
+        <p id="elementDesc">—</p>
+        <p class="small muted" id="elementCycle">—</p>
+      </article>
+      <article class="card reveal" data-element-card>
+        <div class="card-icon">🔢</div>
+        <h3>Numerologi Nama</h3>
+        <p class="card-title" id="numoName">—</p>
+        <p id="numoDesc">—</p>
+        <p class="small muted" id="numoDetail">—</p>
+      </article>
+      <article class="card reveal" data-element-card>
+        <div class="card-icon">🃏</div>
+        <h3>Kartu Tarot Nama</h3>
+        <p class="card-title" id="nameTarotName">—</p>
+        <p id="nameTarotDesc">—</p>
+        <p class="small muted" id="nameTarotDetail">—</p>
+      </article>
+    </div>
+
+    <section class="tarot-section reveal">
+      <h3>🃏 Tarot Tiga Kartu — Masa Lalu · Masa Kini · Masa Depan</h3>
+      <p class="muted">Klik kartu untuk membaliknya. Arahkan kursor untuk efek tilt 3D. Kartu dipilih dari hash nama + tanggal lahirmu, jadi kombinasinya unik untukmu.</p>
+      <div class="tarot-row" id="tarotRow"></div>
+    </section>
+
+    <div class="actions reveal">
+      <button id="againBtn" type="button" class="ghost-btn">↺ Baca nama lain</button>
+      <button id="shareBtn" type="button" class="ghost-btn">⧉ Salin ringkasan</button>
+    </div>
+  </section>
+
+  <section class="how reveal">
+    <h3>Cara kerja FUTURE</h3>
+    <ol>
+      <li><strong>Hitung pasti.</strong> Nama dihitung dengan numerologi Pythagoras. Tanggal lahir dihitung zodiaknya, shionya (dengan batas Tahun Baru Imlek yang benar), wetonnya (hari + pasaran), dan elemen Wu Xing-nya.</li>
+      <li><strong>Gabung jadi tarot.</strong> Angka destiny dan hash nama + tanggal lahir menentukan kartu Major Arcana dan tiga kartu tarotmu dari 78 kartu.</li>
+      <li><strong>Disintesis AI.</strong> Gemini membaca semua hasil itu sekaligus dan menulis satu narasi watak, karakter, kepribadian, dan prediksi — dengan konteks tanggal hari ini. Bukan jawaban template.</li>
+    </ol>
+    <p class="muted small">FUTURE adalah alat refleksi diri, bukan ramalan mutlak. Keputusan tetap di tanganmu.</p>
+  </section>
+</main>
+
+<footer>
+  <p>FUTURE · gescnc.eu.org · Dibangun dari nol · Cloudflare Pages + Gemini</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
