@@ -228,9 +228,18 @@ main {
 }
 
 @media (max-width: 640px) {
-  .topbar { padding: max(10px, env(safe-area-inset-top)) 14px 10px; }
-  .brand { font-size: 1.15rem; letter-spacing: 0.2em; gap: 7px; }
+  .topbar { padding: max(10px, env(safe-area-inset-top)) 14px 10px; gap: 10px; }
+  .brand { font-size: 1.05rem; letter-spacing: 0.14em; gap: 6px; }
   .sys-pill { display: none; }
+  .top-links { gap: 8px; }
+  .top-link { font-size: 0.68rem; letter-spacing: 0.08em; padding: 6px 11px; }
+}
+
+@media (max-width: 400px) {
+  .topbar { padding: max(10px, env(safe-area-inset-top)) 10px 10px; gap: 8px; }
+  .brand { font-size: 0.95rem; letter-spacing: 0.1em; gap: 5px; }
+  .top-links { gap: 6px; }
+  .top-link { font-size: 0.62rem; letter-spacing: 0.06em; padding: 6px 9px; }
 }
 
 .top-link {
