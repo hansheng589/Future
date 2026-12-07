@@ -368,9 +368,9 @@ if (typeof module !== "undefined" && module.exports) {
         el.style.transition = "none"; // GSAP yang menganimasikan; transisi CSS dimatikan agar tidak dobel
         // Jeda berjenjang (--d) ikut dipakai GSAP — tanpanya semua kartu muncul serentak.
         const dMs = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
-        window.gsap.fromTo(el, { opacity: 0, y: 26 }, {
-          opacity: 1, y: 0, duration: 0.7, ease: "power2.out", delay: dMs / 1000,
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+        window.gsap.fromTo(el, { opacity: 0, y: 24 }, {
+          opacity: 1, y: 0, duration: 0.6, ease: "power2.out", delay: Math.min(dMs, 260) / 1000,
+          scrollTrigger: { trigger: el, start: "top 95%", once: true },
           onComplete: () => el.classList.add("in")
         });
       });
@@ -429,13 +429,28 @@ if (typeof module !== "undefined" && module.exports) {
     text($("effectLabel"), efek.label + " · " + (el ? el.nama : ""));
     text($("effectDesc"), efek.desc);
 
-    // Bab 2 — Zodiak
+    // Helper pasang Model 3D Interaktif sejati (fallback aman ke emblem SVG 3D bila WebGL belum siap)
+    function mountModel3D(container, cfg, onReady) {
+      if (!container) return;
+      const tryMount = (tries) => {
+        if (window.FUTURE_MODELS3D && window.FUTURE_MODELS3D.mount) {
+          const inst = window.FUTURE_MODELS3D.mount(container, cfg);
+          if (inst && onReady) onReady(inst);
+        } else if (tries > 0) {
+          setTimeout(() => tryMount(tries - 1), 120);
+        }
+      };
+      tryMount(25);
+    }
+
+    // Bab 2 — Zodiak (Model 3D lambang zodiak + efek elemen)
     const E = window.FUTURE_EMBLEMS;
     if (z) {
       const zIcon = $("zodiacIcon");
       if (zIcon) {
         if (E && E.zodiac) zIcon.innerHTML = E.zodiac(z.slug);
         else text(zIcon, z.simbol);
+        mountModel3D(zIcon, { kind: "zodiac", slug: z.slug, element: z.elemen });
       }
       text($("zodiacName"), z.nama);
       text($("zodiacDates"), z.tanggal + " · " + z.elemen + " · " + z.modalitas + " · " + z.planet);
@@ -443,13 +458,14 @@ if (typeof module !== "undefined" && module.exports) {
       setLink("zodiacLink", "/zodiak/" + z.slug + "/", "Buka ensiklopedia " + z.nama + " →");
     }
 
-    // Bab 3 — Shio
+    // Bab 3 — Shio (Model 3D patung hewan shio + efek elemen Wu Xing)
     if (sh) {
       const s = sh.shio;
       const sIcon = $("shioIcon");
       if (sIcon) {
         if (E && E.shio) sIcon.innerHTML = E.shio(s.slug);
         else text(sIcon, s.cabangBumi.replace(/\s*\(.*\)/, ""));
+        mountModel3D(sIcon, { kind: "shio", slug: s.slug, element: sh.elemenNama });
       }
       text($("shioName"), s.nama + " " + sh.elemenNama);
       text($("shioDates"), sh.ganZhi + " · jam " + s.jam + " · tahun " + sh.tahunCina + (sh.tahunCina !== sh.tahunGregorian ? " (lahir sebelum Imlek)" : ""));
@@ -467,12 +483,13 @@ if (typeof module !== "undefined" && module.exports) {
       setLink("wetonLink", "/weton/" + w.slug + "/", "Buka ensiklopedia " + w.hari + " " + w.pasaran + " →");
     }
 
-    // Bab 5 — Elemen
+    // Bab 5 — Elemen (Model 3D relik elemen + efek partikel elemen)
     if (el) {
       const eIcon = $("elementIcon");
       if (eIcon) {
         if (E && E.element) eIcon.innerHTML = E.element(el.slug);
         else text(eIcon, el.karakter);
+        mountModel3D(eIcon, { kind: "element", slug: el.slug, element: el.slug });
       }
       text($("elementName"), el.nama);
       text($("elementDesc"), el.sifat);
@@ -484,7 +501,7 @@ if (typeof module !== "undefined" && module.exports) {
     // Bab 6 — Numerologi
     renderNumerologi(n);
 
-    // Bab 7 — Tarot nama
+    // Bab 7 — Tarot nama (Model 3D kartu tarot berputar 360° + efek elemen)
     if (t) {
       text($("nameTarotName"), t.nama + " · " + t.namaID + " (" + t.romawi + ")");
       text($("nameTarotDesc"), t.makna);
@@ -500,11 +517,16 @@ if (typeof module !== "undefined" && module.exports) {
         img.alt = "Kartu tarot " + t.nama + " (Rider–Waite–Smith 1909)";
         if (img.parentElement) img.parentElement.classList.remove("hidden");
       }
+      if (plaque) {
+        mountModel3D(plaque, { kind: "tarot", card: t, element: t.elemen || (el && el.slug) || "logam", reversed: false, startBack: false, flippable: false }, () => {
+          if (plaque.parentElement) plaque.parentElement.classList.add("has-model3d");
+        });
+      }
       setLink("nameTarotLink", "/tarot/" + t.slug + "/", "Buka ensiklopedia " + t.nama + " →");
     }
 
-    // Bab 8 — Tarot 3 kartu
-    renderThreeCards(data.three);
+    // Bab 8 — Tarot 3 kartu (Model 3D bisa diputar 360° + ketuk membalik)
+    renderThreeCards(data.three, el ? el.slug : "logam", mountModel3D);
     text($("tarotBridge"), tarotBridge(data.three));
     if (E && E.attachTilt) E.attachTilt($("results"));
   }
@@ -558,7 +580,7 @@ if (typeof module !== "undefined" && module.exports) {
     btn.textContent = allOpen ? "Tutup semua kartu" : "Buka semua kartu";
   }
 
-  function renderThreeCards(three) {
+  function renderThreeCards(three, fallbackElem, mountModel3D) {
     const E = window.FUTURE_EMBLEMS;
     const row = $("tarotRow");
     if (!row || !three || !three.length) return;
@@ -573,7 +595,7 @@ if (typeof module !== "undefined" && module.exports) {
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");
       card.setAttribute("aria-expanded", "false");
-      card.setAttribute("aria-label", "Kartu " + p.posisi + ": " + p.card.nama + (p.reversed ? " (terbalik)" : "") + ". Aktifkan untuk membalik.");
+      card.setAttribute("aria-label", "Kartu " + p.posisi + ": " + p.card.nama + (p.reversed ? " (terbalik)" : "") + ". Seret untuk memutar 3D atau ketuk untuk membalik.");
       card.innerHTML =
         '<div class="tarot-stage-slot" data-tilt="1">' +
           '<div class="tarot-inner">' +
@@ -598,17 +620,47 @@ if (typeof module !== "undefined" && module.exports) {
             '<span class="tarot-drawer-state">' + (p.reversed ? 'Posisi Terbalik ↺' : 'Posisi Tegak ✦') + '</span>' +
           '</div>' +
           '<div class="tarot-drawer-title">' + esc(p.card.nama) + (p.reversed ? ' · terbalik' : '') + '</div>' +
-          '<p class="tarot-prompt">Ketuk kartu di atas untuk membalik dan membaca tafsir lengkapnya.</p>' +
+          '<p class="tarot-prompt">Seret kartu untuk memutar 3D, atau ketuk untuk membalik dan membaca tafsirnya.</p>' +
           '<p class="tarot-tafsir">' + esc(posisiTeks) + '</p>' +
         '</div>';
-      const flip = () => {
-        const opened = card.classList.toggle("flipped");
+
+      const slot = card.querySelector(".tarot-stage-slot");
+      let modelInst = null;
+      if (slot && mountModel3D) {
+        mountModel3D(slot, {
+          kind: "tarot",
+          card: p.card,
+          element: p.card.elemen || fallbackElem || "logam",
+          reversed: p.reversed,
+          startBack: true,
+          flippable: true
+        }, (inst) => {
+          modelInst = inst;
+          // Tambahkan label posisi di atas kanvas 3D
+          const pill = document.createElement("span");
+          pill.className = "tarot-posisi tarot-stage-pos-pill";
+          pill.textContent = p.posisi;
+          slot.appendChild(pill);
+          if (card.classList.contains("flipped")) inst.setFlipped(true);
+        });
+      }
+
+      const setOpen = (opened) => {
+        card.classList.toggle("flipped", opened);
         card.setAttribute("aria-expanded", opened ? "true" : "false");
+        if (modelInst) modelInst.setFlipped(opened);
         syncFlipAllLabel();
+      };
+      card._setOpen = setOpen;
+
+      const flip = () => {
+        const lastDrag = slot && Number(slot.dataset.justDragged || 0);
+        if (lastDrag && Date.now() - lastDrag < 260) return;
+        setOpen(!card.classList.contains("flipped"));
       };
       card.addEventListener("click", flip);
       card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(!card.classList.contains("flipped")); }
       });
       row.appendChild(card);
     });
@@ -619,8 +671,11 @@ if (typeof module !== "undefined" && module.exports) {
         const cards = Array.from(document.querySelectorAll("#tarotRow .tarot-card"));
         const shouldOpen = !cards.every((c) => c.classList.contains("flipped"));
         cards.forEach((c) => {
-          c.classList.toggle("flipped", shouldOpen);
-          c.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+          if (typeof c._setOpen === "function") c._setOpen(shouldOpen);
+          else {
+            c.classList.toggle("flipped", shouldOpen);
+            c.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+          }
         });
         syncFlipAllLabel();
       });
