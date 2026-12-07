@@ -1,0 +1,45 @@
+name: Build FUTURE APK
+
+on:
+  push:
+    branches: [flutter-app]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cari folder proyek Flutter
+        id: find-flutter
+        run: |
+          if [ -f "pubspec.yaml" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "flutter-app/pubspec.yaml" ]; then
+            echo "dir=flutter-app" >> "$GITHUB_OUTPUT"
+          else
+            echo "pubspec.yaml tidak ditemukan di root maupun flutter-app/"
+            exit 1
+          fi
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.x"
+          channel: stable
+
+      - name: Install dependencies
+        working-directory: ${{ steps.find-flutter.outputs.dir }}
+        run: flutter pub get
+
+      - name: Build APK (release)
+        working-directory: ${{ steps.find-flutter.outputs.dir }}
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FUTURE-apk
+          path: ${{ steps.find-flutter.outputs.dir }}/build/app/outputs/flutter-apk/
