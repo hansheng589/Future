@@ -298,16 +298,32 @@
     return (
       '<svg viewBox="0 0 160 220" class="tarot-ornament-svg" aria-hidden="true">' +
         metalDefs(id, { accent: "#2be4dc" }) +
-        '<rect x="8" y="8" width="144" height="204" rx="10" fill="none" stroke="url(#' + id + '_m)" stroke-width="1.6" stroke-opacity=".75"/>' +
-        '<rect x="16" y="16" width="128" height="188" rx="6" fill="none" stroke="#2be4dc" stroke-width="0.9" stroke-opacity=".42" stroke-dasharray="4 3"/>' +
-        '<circle cx="80" cy="110" r="48" fill="url(#' + id + '_glow)" stroke="url(#' + id + '_r)" stroke-width="1.5"/>' +
-        '<circle cx="80" cy="110" r="34" fill="none" stroke="#e6c278" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 4"/>' +
-        '<polygon points="80,54 92,98 136,110 92,122 80,166 68,122 24,110 68,98" fill="url(#' + id + '_m)" filter="url(#' + id + '_emboss)"/>' +
+        '<rect x="8" y="8" width="144" height="204" rx="10" fill="none" stroke="url(#' + id + '_m)" stroke-width="1.6" stroke-opacity=".8"/>' +
+        '<rect x="16" y="16" width="128" height="188" rx="6" fill="none" stroke="#2be4dc" stroke-width="0.9" stroke-opacity=".46" stroke-dasharray="4 3"/>' +
+        '<circle cx="80" cy="110" r="52" fill="url(#' + id + '_glow)" stroke="url(#' + id + '_r)" stroke-width="1.5"/>' +
+        '<circle cx="80" cy="110" r="36" fill="none" stroke="#e6c278" stroke-opacity=".48" stroke-width="1" stroke-dasharray="2 4"/>' +
+        '<ellipse cx="80" cy="110" rx="50" ry="18" transform="rotate(-32 80 110)" fill="none" stroke="#2be4dc" stroke-opacity=".35" stroke-width="1"/>' +
+        '<ellipse cx="80" cy="110" rx="50" ry="18" transform="rotate(32 80 110)" fill="none" stroke="#e6c278" stroke-opacity=".32" stroke-width="1"/>' +
+        '<polygon points="80,52 92,98 138,110 92,122 80,168 68,122 22,110 68,98" fill="url(#' + id + '_m)" filter="url(#' + id + '_emboss)"/>' +
         '<circle cx="80" cy="110" r="10" fill="#060c18" stroke="#2be4dc" stroke-width="1.8"/>' +
-        '<circle cx="80" cy="110" r="3.5" fill="#fff0c4"/>' +
-        '<circle cx="28" cy="28" r="2.5" fill="#e6c278"/><circle cx="132" cy="28" r="2.5" fill="#e6c278"/>' +
-        '<circle cx="28" cy="192" r="2.5" fill="#e6c278"/><circle cx="132" cy="192" r="2.5" fill="#e6c278"/>' +
+        '<circle cx="80" cy="110" r="3.6" fill="#fff0c4"/>' +
+        '<circle cx="28" cy="28" r="2.6" fill="#e6c278"/><circle cx="132" cy="28" r="2.6" fill="#e6c278"/>' +
+        '<circle cx="28" cy="192" r="2.6" fill="#e6c278"/><circle cx="132" cy="192" r="2.6" fill="#e6c278"/>' +
       '</svg>'
+    );
+  }
+
+  /* Plakat 3D Tarot prosedural (tampil cantik bila .webp tidak ada, tetap mendukung .webp) */
+  function tarotFacePlaque(card, reversed) {
+    const rom = (card && card.romawi) ? card.romawi : "✦";
+    const el = (card && card.elemen) ? card.elemen : "Arkana";
+    const suit = (card && card.suit) ? card.suit : "Major Arcana";
+    return (
+      '<div class="tarot-plaque' + (reversed ? ' is-reversed' : '') + '" aria-hidden="true">' +
+        '<div class="tarot-plaque-top"><span>' + esc(rom) + '</span><span>' + esc(el) + '</span></div>' +
+        '<div class="tarot-plaque-emblem">' + tarotSuitIcon(card, "sm") + '</div>' +
+        '<div class="tarot-plaque-suit">' + esc(suit) + '</div>' +
+      '</div>'
     );
   }
 
@@ -494,6 +510,7 @@
     numerology,
     tarotSuitIcon,
     tarotBackOrnament,
+    tarotFacePlaque,
     brandStar,
     attachTilt,
     enhanceEncyclopedia
