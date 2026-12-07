@@ -321,7 +321,7 @@
     return (
       '<div class="tarot-plaque' + (reversed ? ' is-reversed' : '') + '" aria-hidden="true">' +
         '<div class="tarot-plaque-top"><span>' + esc(rom) + '</span><span>' + esc(el) + '</span></div>' +
-        '<div class="tarot-plaque-emblem">' + tarotSuitIcon(card, "sm") + '</div>' +
+        '<div class="tarot-plaque-emblem">' + tarotSuitIcon(card) + '</div>' +
         '<div class="tarot-plaque-suit">' + esc(suit) + '</div>' +
       '</div>'
     );
@@ -433,6 +433,11 @@
       if (badge) {
         card.dataset.e3d = "1";
         card.classList.add("card--has-emblem");
+        // Hapus emoji datar/ungu duplikat di awal judul kartu saat medali 3D dipasang
+        const b = card.querySelector("b");
+        if (b) {
+          b.textContent = b.textContent.replace(/^[\u2648-\u2653\u{1F409}\u{1F702}\u2726\u263E\u2468]\s*/u, "");
+        }
         const wrap = document.createElement("div");
         wrap.className = "card-emblem-slot";
         wrap.innerHTML = badge;
@@ -460,6 +465,7 @@
       }
       if (heroBadge) {
         h1.dataset.e3d = "1";
+        h1.textContent = h1.textContent.replace(/^[\u2648-\u2653]\s*/u, "");
         const row = document.createElement("div");
         row.className = "ency-hero-head";
         const iconBox = document.createElement("div");

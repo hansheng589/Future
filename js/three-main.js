@@ -243,25 +243,31 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     color: 0x2be4dc, metalness: 0.85, roughness: 0.25, envMapIntensity: 1.2, emissive: 0x0c4a4c, transparent: true, opacity: 0.65
   });
 
-  // Bab 0 & 9: Astrolabe 3D berputar + 4 kartu foil melayang di tepi luar (tidak menutupi teks)
+  // Bab 0 & 9: Astrolabe 3D berputar di perimeter + 4 kartu foil melayang di kedalaman tepi (bebas teks)
   const heroGroup = new THREE.Group(); scene.add(heroGroup);
   const heroRings = [];
   {
-    const r1 = new THREE.Mesh(new THREE.TorusGeometry(62, 0.55, 14, 128), goldEdgeMat);
-    const r2 = new THREE.Mesh(new THREE.TorusGeometry(48, 0.42, 12, 112), cyanRingMat);
-    const r3 = new THREE.Mesh(new THREE.TorusGeometry(76, 0.32, 10, 128), cyanRingMat);
-    r1.rotation.set(0.55, 0.2, 0); r2.rotation.set(-0.7, 0.4, 0.2); r3.rotation.set(1.15, -0.3, 0);
+    const heroGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xe6c278, metalness: 0.95, roughness: 0.25, envMapIntensity: 1.2, emissive: 0x261a06, transparent: true, opacity: 0.34
+    });
+    const heroCyanMat = new THREE.MeshStandardMaterial({
+      color: 0x2be4dc, metalness: 0.8, roughness: 0.28, envMapIntensity: 1.0, emissive: 0x0a383a, transparent: true, opacity: 0.28
+    });
+    const r1 = new THREE.Mesh(new THREE.TorusGeometry(96, 0.36, 12, 128), heroGoldMat);
+    const r2 = new THREE.Mesh(new THREE.TorusGeometry(114, 0.28, 12, 128), heroCyanMat);
+    const r3 = new THREE.Mesh(new THREE.TorusGeometry(82, 0.24, 10, 112), heroCyanMat);
+    r1.rotation.set(0.32, 0.14, 0); r2.rotation.set(-0.28, 0.22, 0.15); r3.rotation.set(0.55, -0.18, 0);
     heroRings.push(r1, r2, r3);
     heroGroup.add(r1, r2, r3);
-    heroGroup.position.set(0, 0, -110);
+    heroGroup.position.set(0, 0, -145);
   }
   const floatCards = new THREE.Group(); scene.add(floatCards);
   {
     const slots = [
-      [-92, 26, -98, 0.14, 0.42, -0.08],
-      [94, 24, -102, 0.10, -0.45, 0.08],
-      [-86, -34, -118, -0.12, 0.35, 0.06],
-      [88, -32, -116, -0.10, -0.35, -0.06]
+      [-118, 34, -120, 0.14, 0.42, -0.08],
+      [120, 32, -124, 0.10, -0.45, 0.08],
+      [-112, -38, -138, -0.12, 0.35, 0.06],
+      [114, -36, -136, -0.10, -0.35, -0.06]
     ];
     slots.forEach(([x, y, z, rx, ry, rz], i) => {
       const f = foilMaterial(cardBackTex);
@@ -993,6 +999,14 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     });
   }
 
+  /* ---------- Interaksi Pointer & State Kamera ---------- */
+  const raycaster = new THREE.Raycaster();
+  const pointerNDC = new THREE.Vector2(0, 0);
+  let px = 0, py = 0, tpx = 0, tpy = 0;
+  let userRotY = 0, userRotX = 0, velY = 0, velX = 0;
+  let dragging = false, dragMoved = 0, dragStartX = 0, dragStartY = 0, lastPX = 0, lastPY = 0, dragIs3D = false, dragDecided = false;
+  let hovered = null;
+
   /* ---------- API Publik untuk app.js (kontrak tetap + setThreeTarot) ---------- */
   let chapter = 0;
   window.FUTURE3D = {
@@ -1021,14 +1035,6 @@ const ASSET_BASE = new URL("../assets/tarot/", import.meta.url).href;
     setElement(slug) { setElement(slug); },
   };
   window.FUTURE3D.setChapter(0);
-
-  /* ---------- Interaksi Pointer: Tilt Kamera, Seret-Orbit + Inersia, Hover & Ketuk ---------- */
-  const raycaster = new THREE.Raycaster();
-  const pointerNDC = new THREE.Vector2(0, 0);
-  let px = 0, py = 0, tpx = 0, tpy = 0;
-  let userRotY = 0, userRotX = 0, velY = 0, velX = 0;
-  let dragging = false, dragMoved = 0, dragStartX = 0, dragStartY = 0, lastPX = 0, lastPY = 0, dragIs3D = false, dragDecided = false;
-  let hovered = null;
 
   const heroMeshes = () => {
     const list = [];
