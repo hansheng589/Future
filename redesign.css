@@ -1,0 +1,493 @@
+/* ============================================================
+   FUTURE — redesign.css
+   Palet: Obsidian Deep Space · Solar Gold · Astral Cyan
+   File ini HANYA menimpa visual. Tidak menyentuh logika
+   hitungan (app.js), data/*.js, functions/, atau API key.
+   Dihubungkan setelah styles.css di <head> index.html.
+   Semua selektor di sini diambil langsung dari styles.css
+   dan index.html yang sudah dibaca — tidak ada tebakan.
+
+   Catatan mandor (2026-12-09): tiga perbaikan dari draf Opus
+   sebelum push — (1) .topbar tetap position:fixed dari
+   styles.css (draf sempat relative, topbar jadi ikut scroll);
+   (2) grid ensiklopedia tetap 3 kolom dari styles.css
+   (draf auto-fit jadi 4 kolom di desktop = layout 4+2 yang
+   sudah ditolak user); (3) di ≤375px grid tetap 2 kolom
+   dari styles.css (draf 1 kolom mengubah perilaku terverifikasi).
+   ============================================================ */
+
+
+/* ----------------------------------------------------------------
+   1. PALET & AMBIENT — obsidian lebih dalam, tanpa jejak ungu
+   ---------------------------------------------------------------- */
+:root {
+  --bg0: #03060c;
+  --bg1: #060e1c;
+  --bg2: #0a1628;
+  /* --element-glow dipakai Bab 5 (Wu Xing); default cyan, boleh
+     ditimpa inline oleh JS sesuai elemen (kayu/api/tanah/logam/air) */
+  --element-glow: #2be4dc;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 120% 80% at 50% 0%, #0a1628 0%, var(--bg1) 42%, var(--bg0) 100%)
+    fixed;
+}
+
+/* Lapisan gelap body::before diturunkan opacity-nya supaya teks
+   jauh lebih kontras (≥4.5:1) tanpa menghilangkan kedalaman */
+body::before { opacity: 0.55; }
+
+/* Aurora tanpa ungu — hanya emas + cyan */
+.aurora {
+  background:
+    radial-gradient(60% 42% at 80% 10%, rgba(230, 194, 120, 0.09), transparent 72%),
+    radial-gradient(54% 40% at 16% 86%, rgba(43, 228, 220, 0.085), transparent 72%);
+}
+
+
+/* ----------------------------------------------------------------
+   2. STACKING — teks selalu di atas partikel / canvas 3D
+   Masalah "partikel menutupi teks" disebabkan konten tidak
+   punya stacking context sendiri. Diangkat di sini.
+   ---------------------------------------------------------------- */
+#bg3d  { opacity: 0.85; }
+#stars { opacity: 0.40; }
+
+/* .topbar tetap position:fixed dari styles.css — hanya z-index dinaikkan */
+.topbar       { z-index: 60; }
+.chapter-nav  { z-index: 50; }
+main#main     { position: relative; z-index: 10; }
+.chapter      { position: relative; z-index: 10; }
+.foot         { position: relative; z-index: 10; }
+
+/* Komponen di atas layer partikel */
+.panel,
+.numo-card,
+.name-tarot-frame,
+.tarot-card,
+.tarot-stage-wrap,
+.tarot-pedestal-aura,
+body main.ency .card { position: relative; z-index: 11; }
+
+
+/* ----------------------------------------------------------------
+   3. ORNAMEN ANTAR BAB — garis cyan + belah ketupat emas
+   .chapter + .chapter::before: hanya muncul di antara dua bab,
+   bukan di atas bab pertama.
+   ---------------------------------------------------------------- */
+.chapter + .chapter { padding-top: 72px; }
+
+.chapter + .chapter::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  width: 240px;
+  height: 20px;
+  transform: translateX(-50%);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 20'><line x1='0' y1='10' x2='88' y2='10' stroke='%232be4dc' stroke-opacity='.45' stroke-width='1'/><line x1='152' y1='10' x2='240' y2='10' stroke='%232be4dc' stroke-opacity='.45' stroke-width='1'/><circle cx='98' cy='10' r='1.4' fill='%238ef8f2'/><circle cx='142' cy='10' r='1.4' fill='%238ef8f2'/><path d='M120 2 L128 10 L120 18 L112 10 Z' fill='none' stroke='%23f8e6b8' stroke-width='1.2'/><circle cx='120' cy='10' r='1.8' fill='%23e6c278'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+
+/* ----------------------------------------------------------------
+   4. PANEL UMUM — bayangan lebih dalam, hover tilt halus
+   (berlaku untuk Bab 2 Zodiak, Bab 3 Shio, Bab 5 Elemen,
+   Bab 7 Tarot Nama, dll. karena semua pakai .panel)
+   ---------------------------------------------------------------- */
+.panel {
+  transform: perspective(1200px);
+  transition:
+    transform 420ms var(--ease),
+    border-color 350ms var(--ease),
+    box-shadow 350ms var(--ease);
+}
+.panel:hover {
+  transform: perspective(1200px) translateY(-3px) rotateX(-0.6deg);
+  box-shadow:
+    0 32px 70px -26px rgba(0, 0, 0, 0.92),
+    0 0 42px -14px rgba(43, 228, 220, 0.35),
+    inset 0 1px 0 rgba(255, 245, 214, 0.14);
+}
+
+/* Panel teks — cegah scrollbar bersarang / teks terpotong */
+.panel--subtle,
+.panel--bridge,
+.panel--tarot,
+.panel--elemen { overflow: visible; }
+.panel-body    { overflow: visible; }
+
+
+/* ----------------------------------------------------------------
+   5. BAB 2 & BAB 3 — .panel-icon (host model 3D zodiak / shio)
+   3D float halus + aura di bawah medali
+   ---------------------------------------------------------------- */
+.panel-icon {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: panel-icon-float 6s var(--ease) infinite;
+}
+.panel-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 70%;
+  height: 10px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, rgba(43, 228, 220, 0.3), transparent 72%);
+  filter: blur(4px);
+  pointer-events: none;
+}
+@keyframes panel-icon-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+
+/* ----------------------------------------------------------------
+   6. BAB 5 — WU XING (Kayu · Api · Tanah · Logam · Air)
+   Napas glow mengikuti --element-glow (diset JS per elemen).
+   ---------------------------------------------------------------- */
+.panel--elemen {
+  animation: wuxing-breath 6.5s var(--ease) infinite;
+}
+.panel--elemen .panel-icon {
+  animation:
+    wuxing-icon-breath 5s var(--ease) infinite,
+    panel-icon-float    6s var(--ease) infinite;
+}
+@keyframes wuxing-breath {
+  0%, 100% {
+    box-shadow:
+      0 26px 64px -26px rgba(0, 0, 0, 0.88),
+      0 0 28px -18px var(--element-glow),
+      inset 0 1px 0 rgba(255, 245, 214, 0.10);
+  }
+  50% {
+    box-shadow:
+      0 28px 68px -24px rgba(0, 0, 0, 0.90),
+      0 0 48px -10px var(--element-glow),
+      inset 0 1px 0 rgba(255, 245, 214, 0.12);
+  }
+}
+@keyframes wuxing-icon-breath {
+  0%, 100% {
+    box-shadow:
+      0 0 32px -12px var(--element-glow),
+      inset 0 0 28px rgba(0, 0, 0, 0.65);
+  }
+  50% {
+    box-shadow:
+      0 0 46px -8px var(--element-glow),
+      inset 0 0 36px rgba(0, 0, 0, 0.72);
+  }
+}
+
+
+/* ----------------------------------------------------------------
+   7. BAB 6 — NUMEROLOGI: bento 3D lebih dalam
+   ---------------------------------------------------------------- */
+.numo-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.numo-card:hover {
+  transform: perspective(900px) rotateX(-4deg) rotateY(6deg) translateY(-4px);
+}
+
+/* Angka besar — glow + serif Cinzel */
+.numo-num {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5.6vw, 3.2rem);
+  font-weight: 700;
+  color: var(--gold-bright);
+  line-height: 1;
+  text-shadow: 0 0 22px rgba(230, 194, 120, 0.35);
+}
+
+/* Teks numo-txt sedikit lebih terang untuk kontras 4.5:1 */
+.numo-txt { color: #e6edf7; }
+
+
+/* ----------------------------------------------------------------
+   8. BAB 7 — KARTU TAROT NAMA (frame 3D + napas)
+   ---------------------------------------------------------------- */
+.name-tarot-frame {
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--ease), box-shadow 420ms var(--ease);
+  animation: name-tarot-breath 7s var(--ease) infinite;
+}
+.name-tarot-frame:hover {
+  transform: perspective(1100px) rotateX(-3deg) rotateY(6deg) translateY(-4px);
+}
+@keyframes name-tarot-breath {
+  0%, 100% {
+    box-shadow:
+      0 28px 60px -18px rgba(0, 0, 0, 0.90),
+      0 0 32px -14px rgba(43, 228, 220, 0.30),
+      inset 0 0 0 1px rgba(43, 228, 220, 0.20);
+  }
+  50% {
+    box-shadow:
+      0 32px 66px -16px rgba(0, 0, 0, 0.94),
+      0 0 46px -10px rgba(230, 194, 120, 0.45),
+      inset 0 0 0 1px rgba(230, 194, 120, 0.28);
+  }
+}
+
+
+/* ----------------------------------------------------------------
+   9. BAB 8 — PANGGUNG 3 KARTU TAROT
+   ---------------------------------------------------------------- */
+
+/* 9a. Platform abu-abu → aura holografik (menggantikan kesan "box kaku").
+   Catatan: elemen dasarnya sudah di-handle oleh .tarot-pedestal-aura
+   di styles.css. Di sini kita perkuat palet & beri denyut. */
+.tarot-pedestal-aura {
+  background:
+    radial-gradient(ellipse at center,
+      rgba(43, 228, 220, 0.22) 0%,
+      rgba(230, 194, 120, 0.14) 44%,
+      transparent 72%),
+    radial-gradient(ellipse 40% 100% at 50% 60%,
+      rgba(230, 194, 120, 0.10), transparent 80%);
+  border-top-color: rgba(230, 194, 120, 0.30);
+  box-shadow: 0 -2px 24px -10px rgba(43, 228, 220, 0.35);
+  animation: pedestal-pulse 5s var(--ease) infinite;
+}
+@keyframes pedestal-pulse {
+  0%, 100% { opacity: 0.85; transform: translateX(-50%) scaleX(1); }
+  50%      { opacity: 1.00; transform: translateX(-50%) scaleX(1.03); }
+}
+
+/* 9b. Flip 3D kartu — perspective lebih dalam, 60 FPS */
+.tarot-stage-slot { perspective: 1600px; }
+.tarot-inner {
+  transition: transform 820ms cubic-bezier(0.22, 0.85, 0.28, 1);
+  will-change: transform;
+}
+.tarot-card:hover .tarot-ornament-svg {
+  transform: scale(1.06) rotate(-1.5deg);
+}
+
+/* 9c. FIX UTAMA — teks tafsir TIDAK BOLEH tersembunyi di bawah 900px.
+   styles.css menggunakan .tarot-card.flipped .tarot-tafsir { display:block }.
+   Beberapa override lama memberi max-height + scroll → kita paksa visible. */
+.tarot-tafsir {
+  overflow: visible !important;
+  max-height: none !important;
+  text-align: left;                 /* rata kiri, sesuai permintaan */
+  font-family: var(--font-body);    /* font seragam dgn drawer */
+  font-size: 0.95rem;
+  line-height: 1.72;
+  color: #ebf1fa;
+  margin: 0;
+  text-wrap: pretty;
+}
+.tarot-card.flipped .tarot-tafsir {
+  display: block !important;
+}
+@media (max-width: 899px) {
+  .tarot-card.flipped .tarot-tafsir {
+    display: block !important;      /* <-- inti perbaikan mobile */
+    overflow: visible !important;
+    max-height: none !important;
+    font-size: 0.95rem;
+    line-height: 1.72;
+    text-align: left;
+    padding-top: 2px;
+  }
+}
+
+/* 9d. Matikan scrollbar bersarang di drawer tafsir */
+.tarot-drawer {
+  overflow: visible !important;
+  max-height: none !important;
+  padding: 18px 20px;
+  border-radius: 18px;
+}
+.tarot-drawer-head {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(230, 194, 120, 0.18);
+}
+
+/* 9e. Hirarki konsisten: label pos/state → nama kartu → deskripsi.
+   Semua rata kiri, font seragam, jarak vertikal tetap. */
+.tarot-drawer-pos,
+.tarot-drawer-state {
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.tarot-drawer-pos   { color: var(--cyan-bright); }
+.tarot-drawer-state { color: var(--gold-bright); }
+
+.tarot-drawer-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.08rem, 2.2vw, 1.22rem);
+  font-weight: 700;
+  color: var(--gold-bright);
+  margin: 0 0 10px;
+  letter-spacing: 0.01em;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.tarot-prompt { text-align: left; margin: 0; }
+
+/* Bridge-text Bab 8 — kontras cukup */
+.bridge-text { color: #eef3fb; }
+
+
+/* ----------------------------------------------------------------
+   10. BAB 9 — PENUTUP
+   ---------------------------------------------------------------- */
+.chapter-end { padding-top: 48px; padding-bottom: 72px; }
+.end-actions { gap: 18px; margin-top: 32px; }
+
+.btn-gold, .btn-ghost {
+  transition:
+    transform 260ms var(--ease),
+    box-shadow 260ms var(--ease),
+    background 260ms var(--ease);
+}
+.btn-gold:hover  { transform: translateY(-2px); box-shadow: 0 20px 44px -14px rgba(230, 194, 120, 0.72); }
+.btn-ghost:hover { transform: translateY(-2px); }
+
+
+/* ----------------------------------------------------------------
+   11. ENSIKLOPEDIA 12 SHIO & 12 ZODIAK
+   Selektor verified: body main.ency .grid + body main.ency .card
+   (halaman shio/index.html & zodiak/index.html).
+   Grid dibiarkan dari styles.css: 3 kolom di desktop, 2 kolom
+   di ≤560px (sudah terverifikasi) — jangan auto-fit.
+   ---------------------------------------------------------------- */
+body main.ency .card {
+  animation: ency-card-in 650ms var(--ease) backwards;
+  transform-style: preserve-3d;
+}
+
+/* Animasi masuk berjenjang untuk 12 item (shio & zodiak) */
+body main.ency .card:nth-child(1)  { animation-delay:  40ms; }
+body main.ency .card:nth-child(2)  { animation-delay:  90ms; }
+body main.ency .card:nth-child(3)  { animation-delay: 140ms; }
+body main.ency .card:nth-child(4)  { animation-delay: 190ms; }
+body main.ency .card:nth-child(5)  { animation-delay: 240ms; }
+body main.ency .card:nth-child(6)  { animation-delay: 290ms; }
+body main.ency .card:nth-child(7)  { animation-delay: 340ms; }
+body main.ency .card:nth-child(8)  { animation-delay: 390ms; }
+body main.ency .card:nth-child(9)  { animation-delay: 440ms; }
+body main.ency .card:nth-child(10) { animation-delay: 490ms; }
+body main.ency .card:nth-child(11) { animation-delay: 540ms; }
+body main.ency .card:nth-child(12) { animation-delay: 590ms; }
+
+@keyframes ency-card-in {
+  from { opacity: 0; transform: perspective(900px) rotateX(10deg) translateY(16px); }
+  to   { opacity: 1; transform: perspective(900px) rotateX(0deg)  translateY(0); }
+}
+
+body main.ency .card:hover {
+  transform: perspective(900px) rotateX(-5deg) rotateY(6deg) translateY(-5px);
+  border-color: var(--gold-bright);
+  box-shadow:
+    0 30px 64px -22px rgba(0, 0, 0, 0.94),
+    0 0 36px -14px rgba(230, 194, 120, 0.42),
+    0 0 20px -12px rgba(43, 228, 220, 0.30);
+}
+
+/* Judul kartu — gradient gold ↔ cyan (tanpa ungu) */
+body main.ency .card b {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 55%, var(--cyan-bright) 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+
+/* ----------------------------------------------------------------
+   12. SCROLLBAR KOSTUM — tipis, gold ↔ cyan
+   ---------------------------------------------------------------- */
+* { scrollbar-width: thin; scrollbar-color: rgba(230, 194, 120, 0.42) transparent; }
+*::-webkit-scrollbar        { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track  { background: transparent; }
+*::-webkit-scrollbar-thumb  {
+  background: linear-gradient(180deg, rgba(230, 194, 120, 0.45), rgba(43, 228, 220, 0.30));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--gold-bright), var(--cyan));
+  background-clip: padding-box;
+}
+
+
+/* ----------------------------------------------------------------
+   13. RESPONSIVE — periksa titik 375 / 768 / 1440
+   ---------------------------------------------------------------- */
+
+/* 13a. ≤375px — ponsel sempit (grid ensiklopedia tetap 2 kolom dari styles.css) */
+@media (max-width: 375px) {
+  .panel              { padding: 20px 16px; }
+  .tarot-drawer       { padding: 14px 14px; }
+  .tarot-drawer-title { font-size: 1.02rem; }
+  .tarot-tafsir       { font-size: 0.92rem; }
+  .numo-card          { padding: 20px 18px; }
+  .chapter + .chapter::before { width: 140px; }
+}
+
+/* 13b. ≤768px — pastikan tafsir tetap tampil penuh */
+@media (max-width: 768px) {
+  .tarot-card.flipped .tarot-tafsir {
+    display: block !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  .tarot-row         { gap: 20px; }
+  .tarot-stage-slot  { max-width: 260px; }
+  .chapter + .chapter::before { width: 180px; }
+}
+
+/* 13c. 769–1440px — desktop normal */
+@media (min-width: 769px) and (max-width: 1440px) {
+  .tarot-row { gap: 26px; }
+  .numo-grid { gap: 22px; }
+}
+
+/* 13d. ≥1441px — layar besar */
+@media (min-width: 1441px) {
+  .tarot-row        { gap: 32px; }
+  .tarot-stage-slot { max-width: 290px; }
+}
+
+
+/* ----------------------------------------------------------------
+   14. prefers-reduced-motion — matikan animasi tambahan di sini
+   (styles.css sudah punya aturan sendiri; kita tambah untuk hal baru)
+   ---------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel-icon,
+  .panel--elemen,
+  .name-tarot-frame,
+  .tarot-pedestal-aura,
+  body main.ency .card,
+  .numo-card {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tarot-inner { transition: none !important; }
+}
