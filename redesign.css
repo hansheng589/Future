@@ -1,130 +1,144 @@
 /* ============================================================
-   FUTURE — redesign.css  (REDESIGN TOTAL, v2)
-   Obsidian Deep Space · Solar Gold · Astral Cyan.
-   Dimuat SETELAH styles.css di index.html dan di setiap
-   halaman ensiklopedia (shio, zodiak, weton, tarot, dll).
-   Tidak menyentuh JS, data, functions, API.
+   FUTURE — redesign.css  v3  (TEMA BARU, bukan re-skin)
+   Konsep: feed vertikal full-screen ala TikTok.
+   Tiap bab = satu layar. Snap vertikal. Nav di bawah.
+   BAGIAN 1/2: shell, topbar, bottom nav, Bab 0, Bab 1,
+               panel Bab 2–5 (komposisi vertikal baru).
    ============================================================ */
 
 
 /* ============================================================
-   0 · TOKEN BARU — palette, type, motion, radii
+   0 · TOKEN
    ============================================================ */
 :root {
-  /* Obsidian baru — lebih dalam, sedikit biru malam */
-  --obs-0: #02050b;
-  --obs-1: #060d1c;
-  --obs-2: #0b1a33;
-  --obs-ink: #f4f7fc;
-  --obs-ink-dim: #c8d3e4;
-  --obs-ink-soft: #8ea0ba;
-
-  /* Gold — tiga tingkat ditambah refleksi platinum */
-  --au-100: #fff2cf;
-  --au-200: #f8e6b8;
-  --au-300: #e6c278;
-  --au-400: #c99a44;
-  --au-500: #8a5e1f;
-
-  /* Cyan Astral */
-  --cy-100: #c5fffb;
-  --cy-200: #8ef8f2;
-  --cy-300: #2be4dc;
-  --cy-400: #0fa9a2;
-
-  /* Hairline / glass */
-  --hair-gold: rgba(230, 194, 120, .32);
-  --hair-cyan: rgba(43, 228, 220, .28);
-  --glass-1: rgba(8, 16, 32, .68);
-  --glass-2: rgba(6, 12, 24, .82);
-
-  /* Fonts — sudah di-load oleh index.html */
-  --ff-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
-  --ff-tech: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --ff-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-
-  /* Motion */
-  --e-out: cubic-bezier(.16,.84,.24,1);
-  --e-elastic: cubic-bezier(.22,1.2,.36,1);
-  --t-fast: 260ms;
-  --t-med: 520ms;
-  --t-slow: 920ms;
-
-  /* Shape */
-  --r-xs: 10px;
-  --r-sm: 14px;
-  --r-md: 22px;
-  --r-lg: 32px;
-  --r-xl: 44px;
+  --obs-0:#02050b; --obs-1:#060d1c; --obs-2:#0b1a33;
+  --ink:#f4f7fc; --ink-dim:#c8d3e4; --ink-soft:#8ea0ba;
+  --au-100:#fff2cf; --au-200:#f8e6b8; --au-300:#e6c278; --au-400:#c99a44; --au-500:#8a5e1f;
+  --cy-100:#c5fffb; --cy-200:#8ef8f2; --cy-300:#2be4dc; --cy-400:#0fa9a2;
+  --hair-g:rgba(230,194,120,.32);
+  --hair-c:rgba(43,228,220,.28);
+  --glass:rgba(8,16,32,.62);
+  --ff-display:'Cinzel','Cormorant Garamond',Georgia,serif;
+  --ff-tech:'Space Grotesk','Plus Jakarta Sans',system-ui,sans-serif;
+  --ff-body:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --e-out:cubic-bezier(.16,.84,.24,1);
+  --e-spring:cubic-bezier(.22,1.2,.36,1);
+  --nav-h:68px;   /* bottom nav */
+  --top-h:56px;   /* floating topbar */
 }
 
 
 /* ============================================================
-   1 · BASE — body, stacking, latar kosmik baru
+   1 · FEED SHELL — scroll-snap vertikal, satu bab = satu layar
    ============================================================ */
+html, body { height: 100%; }
 html { scroll-behavior: smooth; }
 
 body {
   font-family: var(--ff-body);
-  font-size: 16.5px;
-  line-height: 1.68;
-  color: var(--obs-ink);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink);
   background:
     radial-gradient(130% 80% at 50% -10%, #0e1f3d 0%, var(--obs-1) 38%, var(--obs-0) 100%) fixed;
+  margin: 0;
+  overflow: hidden;              /* feed memegang scroll, bukan body */
 }
-body::before {
-  background:
-    radial-gradient(70% 55% at 50% 50%, rgba(2,5,11,.55), rgba(2,5,11,.12) 70%, transparent 100%);
-  opacity: 1;
-}
+body::before { opacity: 1; }
 
-/* Lapisan latar — ditata ulang supaya teks selalu di atas */
-#bg3d  { z-index: 0; opacity: .78; }
-#stars { z-index: -1; opacity: .42; filter: drop-shadow(0 0 2px rgba(142,248,242,.22)); }
+#bg3d  { z-index: 0; opacity: .68; }
+#stars { z-index: -1; opacity: .4; }
 .aurora {
   z-index: -1;
   background:
-    radial-gradient(52% 42% at 85% 8%, rgba(230,194,120,.12), transparent 70%),
-    radial-gradient(60% 46% at 10% 90%, rgba(43,228,220,.11), transparent 72%),
-    radial-gradient(40% 28% at 50% 50%, rgba(43,228,220,.05), transparent 70%);
+    radial-gradient(52% 42% at 85% 8%, rgba(230,194,120,.10), transparent 70%),
+    radial-gradient(60% 46% at 10% 90%, rgba(43,228,220,.10), transparent 72%);
   animation: aurora-drift 24s ease-in-out infinite alternate;
 }
-@keyframes aurora-drift {
-  from { transform: translate3d(-1%, 0, 0); }
-  to   { transform: translate3d( 1%, -1%, 0); }
-}
-.hud-grid {
-  z-index: -1;
-  background-size: 72px 72px;
-  opacity: .72;
-}
-.grain { opacity: .035; z-index: 70; }
+@keyframes aurora-drift { to { transform: translate3d(1%, -1%, 0); } }
+.hud-grid { z-index: -1; background-size: 72px 72px; opacity: .55; }
+.grain { z-index: 70; opacity: .035; }
 
-/* Konten di atas semua lapisan latar */
-main#main { position: relative; z-index: 10; }
-.chapter, .foot { position: relative; z-index: 10; }
+/* MAIN jadi feed: scroll snap vertikal mengikat
+   NOTE: #main adalah container feed. Lenis dimatikan secara visual
+   karena feed memakai snap native. */
+main#main {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding: 0;
+  max-width: none;
+  scrollbar-width: none;
+}
+main#main::-webkit-scrollbar { display: none; }
+
+/* Setiap .chapter = satu layar penuh, snap start */
+.chapter {
+  position: relative;
+  min-height: 100svh;
+  height: 100svh;
+  padding: calc(var(--top-h) + 20px) 22px calc(var(--nav-h) + 24px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  isolation: isolate;
+}
+.chapter > *:not(script) { position: relative; z-index: 2; }
+
+/* Watermark nomor bab raksasa di latar tiap layar */
+.chapter::before {
+  content: attr(data-chapter);
+  position: absolute;
+  bottom: -10%;
+  right: -4%;
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-size: clamp(14rem, 44vh, 32rem);
+  line-height: .78;
+  letter-spacing: -.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(230,194,120,.09);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* Footer disembunyikan dari feed utama (muncul di ensiklopedia saja) */
+body > footer.foot { display: none; }
 
 
 /* ============================================================
-   2 · TOPBAR + CHAPTER NAV — floating glass, tetap fixed
+   2 · TOPBAR — floating minimal overlay
    ============================================================ */
 .topbar {
-  padding: 18px clamp(18px, 4vw, 44px);
-  background: linear-gradient(180deg, rgba(3,6,12,.72), rgba(3,6,12,.25));
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border-bottom: 1px solid rgba(255,255,255,.04);
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 760px;
+  height: var(--top-h);
+  padding: 0 14px 0 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(3,6,12,.78), rgba(3,6,12,.42));
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 18px 44px -24px rgba(0,0,0,.9);
   z-index: 80;
 }
-.topbar::after {
-  content: "";
-  position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--hair-gold) 20%, var(--hair-cyan) 50%, var(--hair-gold) 80%, transparent);
-}
-
-.brand { gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .brand-star {
-  font-size: 1.1rem;
   color: var(--au-200);
   text-shadow: 0 0 14px rgba(248,230,184,.6);
   animation: brand-spin 18s linear infinite;
@@ -135,534 +149,441 @@ main#main { position: relative; z-index: 10; }
   font-family: var(--ff-display);
   font-weight: 700;
   letter-spacing: .32em;
-  font-size: .98rem;
+  font-size: .9rem;
   background: linear-gradient(120deg, var(--au-100), var(--au-300) 55%, var(--cy-200));
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-.top-links { gap: 14px; align-items: center; }
+.top-links { display: inline-flex; align-items: center; gap: 10px; }
 .sys-pill {
-  font-family: var(--ff-tech);
-  font-size: .64rem;
-  letter-spacing: .22em;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--hair-cyan);
-  background: rgba(43,228,220,.06);
-  color: var(--cy-200);
+  display: none;              /* status pindah ke bottom nav header */
 }
-.sys-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--cy-300); display: inline-block; margin-right: 7px;
-  box-shadow: 0 0 10px var(--cy-300);
-  animation: sys-pulse 1.6s ease-in-out infinite;
-}
-@keyframes sys-pulse { 50% { transform: scale(1.4); opacity: .6; } }
 .top-link {
   font-family: var(--ff-tech);
-  font-size: .82rem;
-  font-weight: 600;
-  letter-spacing: .08em;
-  color: var(--obs-ink-dim);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--ink);
   text-decoration: none;
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid transparent;
-  transition: all var(--t-fast) var(--e-out);
+  background: linear-gradient(120deg, var(--au-200), var(--au-300));
+  color: var(--obs-0);
+  transition: transform 220ms var(--e-out), box-shadow 220ms var(--e-out);
 }
-.top-link:hover {
-  color: var(--au-200);
-  border-color: var(--hair-gold);
-  background: rgba(230,194,120,.06);
-}
+.top-link:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -12px rgba(230,194,120,.6); }
 
-/* Navigasi bab — kolom indeks seperti scrubber film */
+
+/* ============================================================
+   3 · BOTTOM NAV — tab bar aplikasi (nomor bab sebagai tombol)
+   ============================================================ */
 .chapter-nav {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 560px;
+  height: var(--nav-h);
+  padding: 8px 10px;
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 14px 10px;
+  flex-direction: row;          /* override vertikal lama */
+  gap: 4px;
+  justify-content: space-between;
+  align-items: center;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(8,14,28,.72), rgba(8,14,28,.38));
-  border: 1px solid rgba(255,255,255,.05);
-  backdrop-filter: blur(10px);
+  background: linear-gradient(180deg, rgba(3,6,12,.82), rgba(3,6,12,.5));
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 24px 54px -28px rgba(0,0,0,.95), 0 0 36px -22px rgba(43,228,220,.35);
+  z-index: 80;
 }
 .nav-dot {
   position: relative;
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  background: rgba(230,194,120,.28);
-  transition: all var(--t-fast) var(--e-out);
-}
-.nav-dot::after {
-  content: attr(data-num);
-  position: absolute;
-  right: 22px; top: 50%;
-  transform: translateY(-50%) translateX(6px);
+  flex: 1 1 0;
+  height: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
   font-family: var(--ff-tech);
-  font-size: .6rem;
-  letter-spacing: .2em;
-  color: var(--cy-200);
-  opacity: 0;
-  transition: all var(--t-fast) var(--e-out);
-  pointer-events: none;
-  white-space: nowrap;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--ink-soft);
+  background: transparent;
+  text-decoration: none;
+  transition: background 220ms var(--e-out), color 220ms var(--e-out), transform 220ms var(--e-out);
 }
-.nav-dot:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
-.nav-dot:hover { background: var(--au-200); transform: scale(1.3); }
-.nav-dot.active, .nav-dot[aria-current="true"] {
-  background: linear-gradient(135deg, var(--au-200), var(--cy-200));
-  box-shadow: 0 0 18px rgba(248,230,184,.55), 0 0 10px rgba(142,248,242,.4);
-  transform: scale(1.35);
+.nav-dot::before {
+  content: attr(data-num);
+  display: block;
+}
+.nav-dot:hover { color: var(--au-200); background: rgba(230,194,120,.08); }
+.nav-dot.active,
+.nav-dot[aria-current="true"] {
+  color: var(--obs-0);
+  background: linear-gradient(120deg, var(--au-200), var(--au-300) 55%, var(--cy-200));
+  box-shadow: 0 10px 26px -12px rgba(230,194,120,.6);
+  transform: scale(1.02);
 }
 
 
 /* ============================================================
-   3 · CHAPTER LAYOUT — nomor bab raksasa sebagai watermark
+   4 · CHAPTER HEAD — dipakai Bab 2–5, dsb.
    ============================================================ */
-main#main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px); }
-
-.chapter {
-  padding: 110px 0 90px;
-  position: relative;
-}
-.chapter::before {
-  content: attr(data-chapter);
-  position: absolute;
-  top: 40px; right: -4px;
-  font-family: var(--ff-display);
-  font-weight: 700;
-  font-size: clamp(9rem, 22vw, 20rem);
-  line-height: .85;
-  letter-spacing: -.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(230,194,120,.07);
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-}
-.chapter > * { position: relative; z-index: 1; }
-
-/* Ornamen pemisah antar bab — belah ketupat berjalan */
-.chapter + .chapter::after {
-  content: "";
-  position: absolute;
-  top: 8px; left: 50%;
-  transform: translateX(-50%);
-  width: min(360px, 60%); height: 36px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 36'><line x1='0' y1='18' x2='130' y2='18' stroke='%232be4dc' stroke-opacity='.4' stroke-width='1'/><line x1='230' y1='18' x2='360' y2='18' stroke='%232be4dc' stroke-opacity='.4' stroke-width='1'/><circle cx='142' cy='18' r='2' fill='%238ef8f2'/><circle cx='218' cy='18' r='2' fill='%238ef8f2'/><path d='M180 4 L196 18 L180 32 L164 18 Z' fill='none' stroke='%23f8e6b8' stroke-width='1.1'/><path d='M180 10 L190 18 L180 26 L170 18 Z' fill='none' stroke='%23e6c278' stroke-width='.8'/><circle cx='180' cy='18' r='2.4' fill='%23f8e6b8'/></svg>") no-repeat center / contain;
-  opacity: .85;
-}
-
-.chapter-head { margin-bottom: 36px; }
+.chapter-head { margin: 0 0 18px; text-align: center; }
 .chapter-head--row {
-  display: flex; justify-content: space-between; align-items: flex-end;
-  gap: 24px; flex-wrap: wrap;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px;
 }
-
 .kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+  display: inline-flex; align-items: center; gap: 10px;
   font-family: var(--ff-tech);
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: .28em;
-  text-transform: uppercase;
+  font-size: .64rem; font-weight: 700;
+  letter-spacing: .32em; text-transform: uppercase;
   color: var(--cy-200);
-  margin-bottom: 14px;
+  margin: 0 0 10px;
+  justify-content: center;
 }
 .ch-idx {
   font-family: var(--ff-display);
-  font-size: .9rem;
-  letter-spacing: .1em;
-  padding: 4px 10px;
-  border: 1px solid var(--hair-gold);
+  font-size: .78rem;
+  padding: 3px 8px;
+  border: 1px solid var(--hair-g);
   border-radius: 6px;
   color: var(--au-200);
-  background: linear-gradient(135deg, rgba(230,194,120,.08), transparent);
 }
-
 .chapter-head h2 {
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: clamp(2.1rem, 5.2vw, 3.6rem);
-  line-height: 1.04;
-  letter-spacing: -.012em;
-  color: var(--obs-ink);
+  font-size: clamp(1.8rem, 7vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -.02em;
   margin: 0;
 }
 
 
 /* ============================================================
-   4 · BUTTONS + LINKS — tombol baru
+   5 · BUTTONS + LINKS
    ============================================================ */
 .btn-gold {
-  position: relative;
-  overflow: hidden;
+  position: relative; overflow: hidden;
   font-family: var(--ff-tech);
-  font-size: .9rem;
-  font-weight: 700;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  font-size: .86rem; font-weight: 800;
+  letter-spacing: .2em; text-transform: uppercase;
   color: var(--obs-0);
-  background: linear-gradient(120deg, var(--au-100) 0%, var(--au-300) 50%, var(--au-400) 100%);
+  background: linear-gradient(120deg, var(--au-100), var(--au-300) 50%, var(--au-400));
   border: 1px solid rgba(255,245,214,.72);
   border-radius: 999px;
-  padding: 16px 32px;
+  padding: 16px 28px;
   cursor: pointer;
-  box-shadow:
-    0 18px 38px -16px rgba(230,194,120,.65),
-    inset 0 1px 0 rgba(255,255,255,.7),
-    inset 0 -1px 0 rgba(137,94,31,.4);
-  transition: transform var(--t-fast) var(--e-out), box-shadow var(--t-fast) var(--e-out);
+  box-shadow: 0 18px 38px -16px rgba(230,194,120,.65), inset 0 1px 0 rgba(255,255,255,.7);
+  transition: transform 220ms var(--e-out), box-shadow 220ms var(--e-out);
 }
 .btn-gold::before {
-  content: "";
-  position: absolute; inset: 0;
+  content: ""; position: absolute; inset: 0;
   background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
   transform: translateX(-120%);
-  transition: transform 1.1s var(--e-out);
+  transition: transform 1s var(--e-out);
 }
-.btn-gold:hover { transform: translateY(-3px); box-shadow: 0 28px 54px -16px rgba(230,194,120,.8), inset 0 1px 0 rgba(255,255,255,.7); }
+.btn-gold:hover { transform: translateY(-2px); }
 .btn-gold:hover::before { transform: translateX(120%); }
 
 .btn-ghost {
   font-family: var(--ff-tech);
-  font-size: .82rem;
-  font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
+  font-size: .78rem; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase;
   color: var(--au-200);
   background: transparent;
-  border: 1px solid var(--hair-gold);
+  border: 1px solid var(--hair-g);
   border-radius: 999px;
-  padding: 13px 24px;
+  padding: 11px 20px;
   cursor: pointer;
-  transition: all var(--t-fast) var(--e-out);
+  transition: all 220ms var(--e-out);
 }
-.btn-ghost:hover {
-  color: var(--obs-0);
-  background: linear-gradient(120deg, var(--au-200), var(--au-300));
-  border-color: transparent;
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px -14px rgba(230,194,120,.6);
-}
-.btn-sm { padding: 9px 18px; font-size: .74rem; }
+.btn-ghost:hover { color: var(--obs-0); background: linear-gradient(120deg, var(--au-200), var(--au-300)); border-color: transparent; }
+.btn-sm { padding: 8px 14px; font-size: .72rem; }
 
 .link-gold {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--ff-tech);
-  font-size: .82rem;
-  font-weight: 600;
-  letter-spacing: .06em;
+  font-size: .76rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
   color: var(--au-200);
   text-decoration: none;
   padding: 10px 18px;
   border-radius: 999px;
   background: rgba(230,194,120,.07);
-  border: 1px solid var(--hair-gold);
-  transition: all var(--t-fast) var(--e-out);
+  border: 1px solid var(--hair-g);
+  transition: all 220ms var(--e-out);
 }
 .link-gold:hover {
   color: var(--obs-0);
   background: linear-gradient(120deg, var(--au-200), var(--au-300));
   border-color: transparent;
-  transform: translateX(4px);
-  box-shadow: 0 14px 28px -12px rgba(230,194,120,.65);
+  transform: translateX(3px);
 }
 
 
 /* ============================================================
-   5 · BAB 0 — HERO + FORM
+   6 · BAB 0 — HERO full-screen + FORM bottom-sheet
+   Roda zodiak = latar raksasa; judul besar di tengah;
+   form menempel di bawah layar sebagai sheet kaca.
    ============================================================ */
-.chapter-hero {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 140px 0 100px;
-  overflow: visible;
+#ch0.chapter-hero {
+  padding: 0;
+  justify-content: flex-start;
+  align-items: stretch;
 }
-.chapter-hero::before { display: none; }
-.chapter-hero::after { display: none; }
+#ch0.chapter-hero::before { display: none; }   /* nomor "0" sembunyi di hero */
 
 .zodiac-wheel {
   position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(900px, 90vw);
+  top: 8%;
+  left: 50%;
+  width: min(140vh, 140vw);
   aspect-ratio: 1;
+  transform: translate(-50%, 0);
   z-index: 0;
-  opacity: .88;
-  animation: wheel-spin 180s linear infinite;
-  filter: drop-shadow(0 0 40px rgba(43,228,220,.14));
+  opacity: .72;
+  pointer-events: none;
+  animation: wheel-spin 220s linear infinite;
+  filter: drop-shadow(0 0 60px rgba(43,228,220,.14));
 }
 .zodiac-wheel .wheel-outer { width: 100%; height: 100%; }
-@keyframes wheel-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes wheel-spin { to { transform: translate(-50%, 0) rotate(360deg); } }
 
-/* Kartu orbit — tiga keping yang mengambang mengelilingi hero */
+/* Kartu orbit jadi dekorasi tepi, bukan blok tengah */
 .hero-cards { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .hero-card {
   position: absolute;
-  width: clamp(110px, 12vw, 170px);
-  aspect-ratio: 5 / 7.8;
-  border-radius: 14px;
-  border: 1px solid var(--hair-gold);
+  width: clamp(80px, 11vw, 130px);
+  aspect-ratio: 5/7.8;
+  border-radius: 12px;
+  border: 1px solid var(--hair-g);
   background:
     radial-gradient(circle at 50% 25%, rgba(230,194,120,.18), transparent 60%),
-    linear-gradient(160deg, #0f1f3a 0%, #050b16 100%);
-  box-shadow:
-    0 30px 60px -20px rgba(0,0,0,.9),
-    inset 0 0 0 1px rgba(43,228,220,.14);
-  transform-style: preserve-3d;
-  perspective: 1000px;
+    linear-gradient(160deg, #0f1f3a, #050b16);
+  box-shadow: 0 30px 60px -22px rgba(0,0,0,.9);
 }
-.hc-1 { top: 14%; left: 8%; transform: rotate(-9deg); animation: hover-a 7s ease-in-out infinite; }
-.hc-2 { top: 10%; right: 9%; transform: rotate(8deg);  animation: hover-b 8s ease-in-out infinite; }
-.hc-3 { bottom: 12%; left: 50%; transform: translateX(-50%) rotate(-3deg); animation: hover-c 9s ease-in-out infinite; }
-@keyframes hover-a { 50% { transform: rotate(-9deg) translateY(-18px); } }
-@keyframes hover-b { 50% { transform: rotate(8deg)  translateY(-22px); } }
-@keyframes hover-c { 50% { transform: translateX(-50%) rotate(-3deg) translateY(-14px); } }
-
+.hc-1 { top: 22%; left: 6%;  transform: rotate(-11deg); animation: hover-a 7s ease-in-out infinite; }
+.hc-2 { top: 18%; right: 6%; transform: rotate(10deg);  animation: hover-b 8s ease-in-out infinite; }
+.hc-3 { display: none; }     /* kartu bawah dihapus — ruangnya dipakai sheet form */
+@keyframes hover-a { 50% { transform: rotate(-11deg) translateY(-14px); } }
+@keyframes hover-b { 50% { transform: rotate(10deg)  translateY(-18px); } }
 .hero-card-inner {
-  position: absolute; inset: 10px;
+  position: absolute; inset: 8px;
   border: 1px dashed rgba(230,194,120,.28);
-  border-radius: 10px;
-  display: flex; flex-direction: column;
-  justify-content: space-between; align-items: center;
-  padding: 10px 8px;
+  border-radius: 9px;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: 8px 6px;
 }
-.hc-code { font-family: var(--ff-tech); font-size: .55rem; letter-spacing: .3em; color: var(--cy-200); }
-.hc-star { font-size: 1.6rem; color: var(--au-200); text-shadow: 0 0 18px rgba(248,230,184,.6); }
-.hc-mark { font-family: var(--ff-display); font-size: .62rem; letter-spacing: .32em; color: var(--au-300); }
+.hc-code { font-family: var(--ff-tech); font-size: .5rem; letter-spacing: .3em; color: var(--cy-200); }
+.hc-star { font-size: 1.4rem; color: var(--au-200); text-shadow: 0 0 18px rgba(248,230,184,.6); }
+.hc-mark { font-family: var(--ff-display); font-size: .58rem; letter-spacing: .3em; color: var(--au-300); }
 
+/* Hero stack — judul di tengah layar */
 .hero-stack {
   position: relative;
-  z-index: 2;
-  max-width: 820px;
+  z-index: 3;
+  margin: 0 auto;
+  padding: calc(var(--top-h) + 36px) 22px 0;
   text-align: center;
-  padding: 24px;
+  max-width: 820px;
+  width: 100%;
 }
 .hero-kicker { justify-content: center; }
 .hero-title {
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: clamp(2.6rem, 7.2vw, 5.4rem);
-  line-height: .98;
-  letter-spacing: -.02em;
-  margin: 6px 0 22px;
-  color: var(--obs-ink);
-  text-shadow: 0 2px 20px rgba(0,0,0,.6);
+  font-size: clamp(2.8rem, 12vw, 6rem);
+  line-height: .96;
+  letter-spacing: -.025em;
+  margin: 6px 0 16px;
+  text-shadow: 0 2px 24px rgba(0,0,0,.6);
 }
 .gold-grad {
   background: linear-gradient(120deg, var(--au-100), var(--au-300) 50%, var(--cy-200));
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: grad-shift 10s ease-in-out infinite alternate;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   background-size: 200% 100%;
+  animation: grad-shift 10s ease-in-out infinite alternate;
 }
 @keyframes grad-shift { to { background-position: 100% 0; } }
 .hero-copy {
-  max-width: 620px;
-  margin: 0 auto 28px;
-  font-size: 1.02rem;
-  color: var(--obs-ink-dim);
-  line-height: 1.75;
+  max-width: 560px; margin: 0 auto 16px;
+  font-size: .98rem;
+  color: var(--ink-dim);
 }
 
-/* Today badge */
 .today-badge {
-  display: inline-flex; align-items: center;
-  gap: 10px; flex-wrap: wrap;
-  padding: 10px 18px;
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid var(--hair-cyan);
+  border: 1px solid var(--hair-c);
   background: rgba(8,16,32,.7);
   backdrop-filter: blur(10px);
-  margin-bottom: 28px;
-  box-shadow: 0 10px 30px -14px rgba(43,228,220,.35);
 }
 .tb-tag {
   font-family: var(--ff-tech);
-  font-size: .66rem; font-weight: 700;
+  font-size: .6rem; font-weight: 700;
   letter-spacing: .24em; text-transform: uppercase;
   color: var(--cy-200);
 }
-#rtToday {
-  font-family: var(--ff-display);
-  font-size: .95rem;
-  color: var(--au-200);
-}
+#rtToday { font-family: var(--ff-display); font-size: .88rem; color: var(--au-200); }
 .tb-pill {
   font-family: var(--ff-tech);
-  font-size: .72rem; font-weight: 600;
-  padding: 4px 10px;
+  font-size: .68rem; font-weight: 700;
+  padding: 3px 9px;
   border-radius: 999px;
   background: rgba(230,194,120,.08);
-  border: 1px solid var(--hair-gold);
+  border: 1px solid var(--hair-g);
   color: var(--au-200);
 }
 
-/* Form pembacaan */
+/* FORM = BOTTOM SHEET menempel di bawah layar (bukan kotak terpusat) */
 .read-form {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 32px clamp(20px, 3vw, 36px);
-  border-radius: var(--r-lg);
-  background: linear-gradient(160deg, rgba(10,21,42,.78) 0%, rgba(4,9,19,.88) 100%);
-  border: 1px solid rgba(255,255,255,.06);
-  backdrop-filter: blur(18px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--nav-h) + 24px);
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 520px;
+  padding: 20px 18px 18px;
+  z-index: 5;
+  border-radius: 28px 28px 22px 22px;
+  background: linear-gradient(180deg, rgba(10,21,42,.88), rgba(4,9,19,.94));
+  border: 1px solid rgba(255,255,255,.08);
+  backdrop-filter: blur(22px);
   box-shadow:
-    0 40px 80px -30px rgba(0,0,0,.92),
-    0 0 42px -20px rgba(43,228,220,.35),
-    inset 0 1px 0 rgba(255,255,255,.06);
-  position: relative;
-  overflow: hidden;
+    0 40px 90px -30px rgba(0,0,0,.95),
+    0 0 42px -22px rgba(43,228,220,.35),
+    inset 0 1px 0 rgba(255,255,255,.08);
 }
 .read-form::before {
   content: "";
-  position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--au-300), var(--cy-300), var(--au-300), transparent);
-  background-size: 200% 100%;
-  animation: form-top 6s linear infinite;
+  position: absolute; top: 8px; left: 50%;
+  transform: translateX(-50%);
+  width: 44px; height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--au-300), var(--cy-300));
+  opacity: .8;
 }
-@keyframes form-top { to { background-position: 200% 0; } }
-
-.form-head { text-align: center; margin-bottom: 22px; }
+.form-head { text-align: center; margin: 10px 0 14px; }
 .form-kicker {
   font-family: var(--ff-tech);
-  font-size: .74rem; font-weight: 700;
-  letter-spacing: .24em;
+  font-size: .66rem; font-weight: 800;
+  letter-spacing: .26em; text-transform: uppercase;
   color: var(--au-200);
-  margin-bottom: 8px;
+  margin: 0 0 4px;
 }
-.form-sub { font-size: .88rem; color: var(--obs-ink-soft); }
+.form-sub { font-size: .8rem; color: var(--ink-soft); margin: 0; }
 
-.form-fields { display: flex; flex-direction: column; gap: 16px; margin-bottom: 22px; }
+.form-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .field { position: relative; }
 .field input {
   width: 100%;
-  padding: 18px 16px 10px;
+  padding: 18px 14px 8px;
   background: rgba(3,6,12,.72);
-  border: 1px solid var(--hair-gold);
-  border-radius: var(--r-xs);
+  border: 1px solid var(--hair-g);
+  border-radius: 14px;
   font-family: var(--ff-body);
-  font-size: 1rem;
-  color: var(--obs-ink);
+  font-size: .98rem;
+  color: var(--ink);
   outline: none;
-  transition: all var(--t-fast) var(--e-out);
+  transition: border-color 180ms var(--e-out), box-shadow 180ms var(--e-out);
+  box-sizing: border-box;
 }
 .field input:focus { border-color: var(--cy-300); box-shadow: 0 0 0 3px rgba(43,228,220,.18); }
 .field label {
-  position: absolute;
-  top: 16px; left: 16px;
+  position: absolute; top: 16px; left: 14px;
   font-family: var(--ff-tech);
-  font-size: .82rem;
-  color: var(--obs-ink-soft);
+  font-size: .78rem;
+  color: var(--ink-soft);
   pointer-events: none;
-  transition: all var(--t-fast) var(--e-out);
+  transition: all 180ms var(--e-out);
 }
 .field input:focus + label,
 .field input:not(:placeholder-shown) + label,
 .field.filled label {
   top: 4px;
-  font-size: .62rem;
-  letter-spacing: .2em;
+  font-size: .58rem; letter-spacing: .2em;
   text-transform: uppercase;
   color: var(--cy-200);
 }
 .field input[type="date"] { color-scheme: dark; }
 
-#readBtn { width: 100%; }
+#readBtn { width: 100%; padding: 15px 24px; border-radius: 16px; }
 .form-error {
   font-family: var(--ff-tech);
-  font-size: .78rem;
+  font-size: .76rem;
   color: #ffb088;
   text-align: center;
-  margin-top: 14px;
+  margin: 10px 0 0;
 }
-.hero-foot {
-  margin-top: 28px;
-  font-family: var(--ff-tech);
-  font-size: .76rem;
-  color: var(--obs-ink-soft);
-  letter-spacing: .04em;
-}
+.hero-foot { display: none; }    /* instruksi bawah dihapus — snap feed sudah intuitif */
 
 
 /* ============================================================
-   6 · BAB 1 — SURAT SINTESIS (dengan segel lilin SVG)
+   7 · BAB 1 — SURAT SINTESIS sebagai STORY CARD full-screen
+   Tanpa segel lilin lama. Ini satu "story" vertikal sederhana,
+   nama di atas, teks sebagai bodi utama, meta kecil di bawah.
    ============================================================ */
+#ch1.chapter { justify-content: flex-start; padding-top: calc(var(--top-h) + 36px); }
+#ch1 .chapter-head { text-align: left; margin-bottom: 14px; }
+#ch1 .kicker { justify-content: flex-start; }
+
 .big-name {
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: clamp(1.8rem, 4.4vw, 2.8rem);
+  font-size: clamp(2rem, 7vw, 3.2rem);
   color: var(--au-200);
-  margin: 12px 0 6px;
-  letter-spacing: -.01em;
+  margin: 10px 0 4px;
+  letter-spacing: -.02em;
+  line-height: 1.02;
 }
 .meta-strip {
-  display: inline-flex; flex-wrap: wrap; gap: 8px;
+  display: inline-flex; flex-wrap: wrap; gap: 6px;
   font-family: var(--ff-tech);
-  font-size: .82rem;
+  font-size: .76rem;
   color: var(--cy-200);
+  margin: 0;
 }
 
 .surat {
   position: relative;
-  margin-top: 28px;
-  padding: 44px clamp(20px, 3.5vw, 48px) 44px;
-  border-radius: var(--r-lg);
+  flex: 1 1 auto;
+  margin: 18px 0 14px;
+  padding: 22px 20px;
+  border-radius: 24px;
   background:
-    repeating-linear-gradient(0deg, rgba(230,194,120,.015) 0 1px, transparent 1px 32px),
-    linear-gradient(170deg, rgba(10,21,42,.92), rgba(4,9,19,.95));
-  border: 1px solid var(--hair-gold);
-  box-shadow:
-    0 50px 90px -40px rgba(0,0,0,.95),
-    inset 0 1px 0 rgba(255,245,214,.08);
+    linear-gradient(180deg, rgba(10,21,42,.78), rgba(4,9,19,.92));
+  border: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 40px 80px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,245,214,.06);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
-.surat::before {
-  /* segel lilin emas — SVG kecil */
-  content: "";
-  position: absolute;
-  top: -22px; right: 36px;
-  width: 54px; height: 54px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 30%, var(--au-100), var(--au-300) 50%, var(--au-500) 100%);
-  box-shadow: 0 10px 22px -6px rgba(0,0,0,.7), inset 0 0 0 2px rgba(255,245,214,.6), inset 0 -4px 8px rgba(137,94,31,.6);
-  display: grid; place-items: center;
-  color: var(--obs-0);
-  font-family: var(--ff-display);
-  font-weight: 700;
-  font-size: 1.3rem;
-}
-.surat::after {
-  content: "✦";
-  position: absolute; top: -22px; right: 36px;
-  width: 54px; height: 54px;
-  display: grid; place-items: center;
-  font-family: var(--ff-display);
-  font-size: 1.4rem;
-  color: var(--obs-0);
-  text-shadow: 0 1px 0 rgba(255,245,214,.5);
-}
+.surat::before, .surat::after { content: none; }    /* hapus segel lilin lama */
 
 .surat-bar {
   display: flex; justify-content: space-between; align-items: center;
   font-family: var(--ff-tech);
-  font-size: .68rem;
+  font-size: .62rem;
   letter-spacing: .3em;
   color: var(--cy-200);
-  padding-bottom: 14px; margin-bottom: 22px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
   border-bottom: 1px dashed rgba(230,194,120,.2);
+  flex: 0 0 auto;
 }
 .surat-bar-dots i {
   display: inline-block;
-  width: 7px; height: 7px; border-radius: 50%;
-  margin-left: 6px;
+  width: 6px; height: 6px; border-radius: 50%;
+  margin-left: 5px;
   background: var(--cy-300);
   box-shadow: 0 0 8px var(--cy-300);
   animation: dot-pulse 1.4s ease-in-out infinite;
@@ -672,152 +593,118 @@ main#main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px)
 @keyframes dot-pulse { 50% { transform: scale(1.5); opacity: .5; } }
 
 .synthesis-text {
+  flex: 1 1 auto;
+  overflow-y: auto;        /* hanya story-card ini yang scroll internal */
+  overscroll-behavior: contain;
   font-family: var(--ff-body);
-  font-size: 1.04rem;
-  line-height: 1.88;
-  color: var(--obs-ink);
+  font-size: 1rem;
+  line-height: 1.78;
+  color: var(--ink);
   white-space: pre-wrap;
+  padding-right: 4px;
+  text-align: left;
+  margin: 0;
 }
 .synthesis-text::first-letter {
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: 3.4rem;
+  font-size: 2.6rem;
   float: left;
   line-height: .9;
-  padding: 6px 12px 0 0;
+  padding: 6px 10px 0 0;
   color: var(--au-200);
 }
 .synthesis-meta {
-  font-family: var(--ff-tech);
-  font-size: .76rem;
-  letter-spacing: .14em;
-  color: var(--obs-ink-soft);
-  margin-top: 22px;
-  padding-top: 14px;
+  flex: 0 0 auto;
+  margin: 12px 0 0;
+  padding-top: 10px;
   border-top: 1px dashed rgba(230,194,120,.2);
+  font-family: var(--ff-tech);
+  font-size: .72rem;
+  letter-spacing: .12em;
+  color: var(--ink-soft);
 }
 
-.effect-chip-wrap { margin-top: 22px; }
+.effect-chip-wrap { flex: 0 0 auto; margin-top: 10px; }
 .effect-chip {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 10px 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
   border-radius: 999px;
   background: rgba(43,228,220,.08);
-  border: 1px solid var(--hair-cyan);
+  border: 1px solid var(--hair-c);
   font-family: var(--ff-tech);
-  font-size: .82rem;
-  color: var(--obs-ink);
+  font-size: .78rem;
+  color: var(--ink);
+  margin: 0;
 }
 .chip-pulse {
   display: inline-block;
-  width: 10px; height: 10px; border-radius: 50%;
+  width: 9px; height: 9px; border-radius: 50%;
   background: var(--cy-300);
   box-shadow: 0 0 14px var(--cy-300);
   animation: chip-pulse 1.8s ease-in-out infinite;
 }
-@keyframes chip-pulse { 50% { transform: scale(1.4); box-shadow: 0 0 22px var(--cy-300); } }
+@keyframes chip-pulse { 50% { transform: scale(1.4); } }
 
 
 /* ============================================================
-   7 · PANEL — kerangka baru untuk Bab 2/3/4/5/7
+   8 · PANEL BAB 2–5 — KOMPOSISI VERTIKAL BARU
+   Ikon = MEDALI RAKSASA di atas (bukan ikon kecil di samping).
+   Nama = JUDUL DISPLAY di bawahnya.
+   Meta = pil kecil.
+   Deskripsi = caption lebar sedang.
+   Link = pill di bawah.
    ============================================================ */
 .panel {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(200px, 260px) 1fr;
-  gap: 40px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: 44px clamp(22px, 3vw, 42px);
-  border-radius: var(--r-lg);
-  background: linear-gradient(160deg, rgba(10,20,40,.72), rgba(4,9,19,.88));
-  border: 1px solid rgba(255,255,255,.05);
-  backdrop-filter: blur(18px);
-  box-shadow:
-    0 50px 90px -40px rgba(0,0,0,.95),
-    inset 0 1px 0 rgba(255,245,214,.05);
-  overflow: hidden;
-  transform-style: preserve-3d;
-  transition: transform var(--t-med) var(--e-out), box-shadow var(--t-med) var(--e-out), border-color var(--t-med) var(--e-out);
+  text-align: center;
+  gap: 18px;
+  padding: 24px 20px;
+  margin: 0;
+  max-width: 640px;
+  width: 100%;
+  margin-inline: auto;
+  border: none;                          /* panel bukan kotak lagi */
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+  flex: 1 1 auto;
+  justify-content: center;
 }
-.panel::before {
-  /* filigree gold hairline di tepi atas */
-  content: "";
-  position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--au-300) 30%, var(--cy-300) 50%, var(--au-300) 70%, transparent);
-  opacity: .6;
-}
-.panel::after {
-  /* sudut ornamen */
-  content: "";
-  position: absolute; top: 12px; left: 12px;
-  width: 28px; height: 28px;
-  border-top: 1px solid var(--hair-gold);
-  border-left: 1px solid var(--hair-gold);
-  border-top-left-radius: 8px;
-  opacity: .6;
-}
-.panel:hover {
-  transform: translateY(-4px);
-  border-color: var(--hair-gold);
-  box-shadow: 0 60px 110px -40px rgba(0,0,0,.95), 0 0 50px -24px rgba(43,228,220,.35);
-}
+.panel::before, .panel::after { content: none; }
 
-.panel-body { min-width: 0; }
-.panel h3 {
-  font-family: var(--ff-display);
-  font-weight: 700;
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
-  line-height: 1.1;
-  letter-spacing: -.01em;
-  color: var(--au-200);
-  margin: 0 0 8px;
-}
-.panel .meta {
-  font-family: var(--ff-tech);
-  font-size: .82rem;
-  letter-spacing: .14em;
-  color: var(--cy-200);
-  margin-bottom: 16px;
-}
-.panel-copy, .panel p {
-  color: var(--obs-ink);
-  font-size: .98rem;
-  line-height: 1.78;
-  max-width: 62ch;
-  margin: 0 0 18px;
-}
-
-/* ---- host model 3D ---- */
+/* Medali raksasa */
 .panel-icon {
   position: relative;
-  width: 100%;
-  aspect-ratio: 1;
+  width: min(44vh, 260px);
+  height: min(44vh, 260px);
   display: grid; place-items: center;
   border-radius: 50%;
-  border: 1px solid var(--hair-gold);
+  border: 1px solid var(--hair-g);
   background:
-    radial-gradient(circle at 50% 40%, rgba(43,228,220,.14), rgba(3,6,12,.86) 72%);
+    radial-gradient(circle at 50% 38%, rgba(43,228,220,.14), rgba(3,6,12,.86) 72%);
   box-shadow:
-    inset 0 0 40px rgba(0,0,0,.65),
-    inset 0 0 0 1px rgba(43,228,220,.14);
+    inset 0 0 50px rgba(0,0,0,.65),
+    inset 0 0 0 1px rgba(43,228,220,.12),
+    0 40px 80px -30px rgba(0,0,0,.92);
   font-family: var(--ff-display);
-  font-size: 2rem;
+  font-size: 3rem;
   color: var(--au-200);
-  overflow: visible;
+  animation: medal-float 6s ease-in-out infinite;
 }
+@keyframes medal-float { 50% { transform: translateY(-8px); } }
 .panel-icon::before {
-  /* cincin orbit berjalan */
-  content: "";
-  position: absolute; inset: -14px;
+  content: ""; position: absolute; inset: -14px;
   border-radius: 50%;
   border: 1px dashed rgba(230,194,120,.26);
   animation: ring-spin 28s linear infinite;
   pointer-events: none;
 }
 .panel-icon::after {
-  /* cincin kedua arah berlawanan */
-  content: "";
-  position: absolute; inset: -28px;
+  content: ""; position: absolute; inset: -30px;
   border-radius: 50%;
   border: 1px dotted rgba(43,228,220,.22);
   animation: ring-spin 46s linear infinite reverse;
@@ -825,337 +712,555 @@ main#main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px)
 }
 @keyframes ring-spin { to { transform: rotate(360deg); } }
 
-/* ---- Bab 2 : Zodiak ---- */
-.panel--zodiak { border-left: none; }
-.panel--zodiak::before { background: linear-gradient(90deg, transparent, var(--cy-300) 30%, var(--cy-200) 50%, var(--cy-300) 70%, transparent); }
-.panel--zodiak .panel-icon {
-  border-color: var(--hair-cyan);
-  box-shadow: inset 0 0 50px rgba(0,0,0,.65), inset 0 0 0 1px var(--hair-cyan), 0 0 40px -16px rgba(43,228,220,.45);
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
 }
-.panel--zodiak .panel-icon::before { border-color: rgba(43,228,220,.3); }
+.panel h3 {
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -.015em;
+  color: var(--au-200);
+  margin: 0;
+}
+.panel .meta {
+  display: inline-block;
+  font-family: var(--ff-tech);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--cy-200);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(43,228,220,.08);
+  border: 1px solid var(--hair-c);
+  margin: 0;
+}
+.panel-copy, .panel p {
+  color: var(--ink);
+  font-size: .96rem;
+  line-height: 1.72;
+  max-width: 54ch;
+  margin: 2px 0 0;
+  text-align: left;              /* paragraph tetap rata kiri untuk keterbacaan */
+}
+
+/* ----- varian panel ----- */
+
+/* Zodiak */
+.panel--zodiak .panel-icon {
+  border-color: var(--hair-c);
+  box-shadow:
+    inset 0 0 55px rgba(0,0,0,.65),
+    inset 0 0 0 1px var(--hair-c),
+    0 40px 80px -30px rgba(0,0,0,.92),
+    0 0 50px -20px rgba(43,228,220,.45);
+}
 #zodiacName {
   background: linear-gradient(120deg, var(--cy-100), var(--au-200));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 
-/* ---- Bab 3 : Shio ---- */
-.panel--shio { border-left: none; }
-.panel--shio::before { background: linear-gradient(90deg, transparent, var(--au-200) 30%, var(--au-100) 50%, var(--au-200) 70%, transparent); }
+/* Shio */
 .panel--shio .panel-icon {
-  border-color: var(--hair-gold);
-  box-shadow: inset 0 0 50px rgba(0,0,0,.65), inset 0 0 0 1px var(--hair-gold), 0 0 40px -14px rgba(230,194,120,.5);
+  border-color: var(--hair-g);
+  box-shadow:
+    inset 0 0 55px rgba(0,0,0,.65),
+    inset 0 0 0 1px var(--hair-g),
+    0 40px 80px -30px rgba(0,0,0,.92),
+    0 0 50px -18px rgba(230,194,120,.5);
 }
-.panel--shio .panel-icon::before {
-  /* motif sulur/awan oriental: cincin berbasis dash tebal */
-  border: 1.5px dashed rgba(230,194,120,.4);
-}
+.panel--shio .panel-icon::before { border: 1.5px dashed rgba(230,194,120,.4); }
 
-/* ---- Bab 4 : Weton (Jawa — motif batik kawung) ---- */
-.panel--weton {
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23e6c278' stroke-opacity='.08' stroke-width='1'><circle cx='30' cy='30' r='18'/><circle cx='90' cy='30' r='18'/><circle cx='30' cy='90' r='18'/><circle cx='90' cy='90' r='18'/><circle cx='60' cy='60' r='18'/></g></svg>"),
-    linear-gradient(160deg, rgba(10,20,40,.72), rgba(4,9,19,.88));
-  background-size: 120px 120px, 100% 100%;
-}
-.panel--weton::before { background: linear-gradient(90deg, transparent, var(--au-300) 30%, var(--au-100) 50%, var(--au-300) 70%, transparent); }
+/* Weton — bentuk persegi membulat, bukan medali bulat */
 .panel--weton .panel-icon {
-  border-radius: 20%;
-  border: 1.5px solid var(--hair-gold);
+  border-radius: 22%;
+  border: 1.5px solid var(--hair-g);
   background:
-    /* sinar lima arah seperti mata angin pancer */
-    conic-gradient(from 0deg, rgba(230,194,120,.18), rgba(3,6,12,.86) 20%, rgba(43,228,220,.14) 40%, rgba(3,6,12,.86) 60%, rgba(230,194,120,.18) 80%, rgba(3,6,12,.86) 100%);
-  box-shadow: inset 0 0 40px rgba(0,0,0,.7), 0 0 30px -14px rgba(230,194,120,.5);
+    conic-gradient(from 0deg,
+      rgba(230,194,120,.18), rgba(3,6,12,.86) 20%,
+      rgba(43,228,220,.14), rgba(3,6,12,.86) 60%,
+      rgba(230,194,120,.18), rgba(3,6,12,.86));
+  box-shadow: inset 0 0 40px rgba(0,0,0,.7), 0 40px 80px -30px rgba(0,0,0,.92), 0 0 30px -14px rgba(230,194,120,.5);
   font-size: 2.6rem;
-  color: var(--au-200);
   text-shadow: 0 0 20px rgba(248,230,184,.5);
 }
 .panel--weton .panel-icon::before,
-.panel--weton .panel-icon::after {
-  border-radius: 24%;
-}
-.panel--weton .panel-icon::before { border: 1px dashed rgba(230,194,120,.3); animation: ring-spin 60s linear infinite; }
-.panel--weton .panel-icon::after  { border: 1px dotted rgba(43,228,220,.22); animation: ring-spin 90s linear infinite reverse; }
+.panel--weton .panel-icon::after { border-radius: 26%; }
 #wetonName {
   font-family: var(--ff-display);
   background: linear-gradient(120deg, var(--au-100), var(--au-300));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 
-/* ---- Bab 5 : Wu Xing ---- */
-.panel--elemen::before { background: linear-gradient(90deg, transparent, var(--element-glow) 30%, var(--au-200) 50%, var(--element-glow) 70%, transparent); }
+/* Elemen Wu Xing */
 .panel--elemen .panel-icon {
-  border-color: var(--element-glow);
+  border-color: var(--element-glow, var(--cy-300));
   box-shadow:
-    inset 0 0 40px rgba(0,0,0,.7),
+    inset 0 0 50px rgba(0,0,0,.7),
     inset 0 0 0 1px rgba(255,255,255,.05),
-    0 0 60px -18px var(--element-glow);
-  animation: element-breathe 5s ease-in-out infinite;
+    0 40px 80px -30px rgba(0,0,0,.92),
+    0 0 72px -18px var(--element-glow, var(--cy-300));
+  animation: medal-float 6s ease-in-out infinite, element-breathe 5s ease-in-out infinite;
 }
 @keyframes element-breathe {
-  50% { box-shadow: inset 0 0 50px rgba(0,0,0,.72), inset 0 0 0 1px rgba(255,255,255,.08), 0 0 80px -10px var(--element-glow); }
+  50% { box-shadow:
+    inset 0 0 55px rgba(0,0,0,.72),
+    inset 0 0 0 1px rgba(255,255,255,.08),
+    0 46px 90px -28px rgba(0,0,0,.95),
+    0 0 90px -10px var(--element-glow, var(--cy-300)); }
 }
 .panel--elemen .panel-icon::before,
-.panel--elemen .panel-icon::after { border-color: color-mix(in srgb, var(--element-glow) 60%, transparent); }
+.panel--elemen .panel-icon::after {
+  border-color: color-mix(in srgb, var(--element-glow, var(--cy-300)) 60%, transparent);
+}
 #elementName {
-  background: linear-gradient(120deg, var(--element-glow), var(--au-200));
+  background: linear-gradient(120deg, var(--element-glow, var(--cy-300)), var(--au-200));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
+
+/* (Bagian 2/2 lanjutkan dari sini: Bab 6 numerologi, Bab 7–8 tarot
+   swipe row + bottom sheet, Bab 9 penutup, halaman ensiklopedia,
+   scrollbar, media queries 375/768/1440, prefers-reduced-motion.) */
+
+/* ============================================================
+   FUTURE — redesign.css  v3  (lanjutan)
+   BAGIAN 2/2: Bab 6 numerologi (baris vertikal full-width),
+   Bab 7–8 tarot (swipe row + sheet tafsir), Bab 9 penutup,
+   halaman ensiklopedia (layout baru), scrollbar, responsif
+   375/768/1440, prefers-reduced-motion.
+   ============================================================ */
 
 
 /* ============================================================
-   8 · BAB 6 — NUMEROLOGI (bento 3D baru)
+   9 · BAB 6 — NUMEROLOGI: TUMPUKAN BARIS VERTIKAL FULL-WIDTH
+   Bukan bento 3 kolom. Tiap angka = satu baris lebar penuh:
+   angka raksasa di kiri, label + teks di kanan, garis pemisah.
    ============================================================ */
+#ch6.chapter { justify-content: flex-start; padding-top: calc(var(--top-h) + 30px); }
+#ch6 .chapter-head { text-align: left; margin-bottom: 12px; }
+#ch6 .kicker { justify-content: flex-start; }
+
 .numo-lead {
   font-family: var(--ff-display);
-  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-size: clamp(1.25rem, 5vw, 1.7rem);
   color: var(--au-200);
-  margin-bottom: 10px;
+  margin: 10px 0 4px;
+  text-align: left;
+}
+#ch6 .panel-copy {
+  text-align: left;
+  font-size: .9rem;
+  color: var(--ink-dim);
+  max-width: 60ch;
+  margin: 0 0 10px;
 }
 
+/* Kontainer baris — scroll internal bila angka banyak */
 .numo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-  margin: 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 8px 0 0;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid rgba(255,255,255,.07);
 }
 
+/* Baris angka — full width, bukan kartu kotak */
 .numo-card {
   position: relative;
-  overflow: hidden;
-  padding: 32px 26px;
-  border-radius: var(--r-md);
-  background:
-    linear-gradient(160deg, rgba(14,28,52,.88), rgba(4,9,19,.95));
-  border: 1px solid rgba(255,255,255,.05);
-  box-shadow:
-    0 30px 60px -28px rgba(0,0,0,.9),
-    inset 0 1px 0 rgba(255,245,214,.05);
-  transform-style: preserve-3d;
-  transition: transform var(--t-med) var(--e-out), box-shadow var(--t-med) var(--e-out), border-color var(--t-med) var(--e-out);
+  display: grid;
+  grid-template-columns: minmax(78px, 22%) 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 10px 18px 4px;
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  transform: none;
+  transition: background 240ms var(--e-out), padding-left 240ms var(--e-out);
 }
 .numo-card::before {
-  /* sulur emas atas */
+  /* garis aksen kiri yang tumbuh saat hover */
   content: "";
-  position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--au-300), var(--cy-300), var(--au-300), transparent);
-  background-size: 200% 100%;
-  animation: form-top 10s linear infinite;
+  position: absolute;
+  left: 0; top: 50%;
+  width: 2px; height: 0;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, var(--au-300), var(--cy-300));
+  transition: height 300ms var(--e-out);
+  border-radius: 999px;
 }
-.numo-card::after {
-  content: "";
-  position: absolute; inset: 0;
-  background: radial-gradient(circle 240px at var(--glx, 50%) var(--gly, 20%), rgba(43,228,220,.14), transparent 68%);
-  opacity: 0; transition: opacity var(--t-fast) var(--e-out);
-  pointer-events: none;
-}
+.numo-card::after { content: none; }
 .numo-card:hover {
-  transform: perspective(900px) rotateX(-4deg) rotateY(5deg) translateY(-5px);
-  border-color: var(--hair-cyan);
-  box-shadow: 0 40px 80px -24px rgba(0,0,0,.95), 0 0 42px -16px rgba(43,228,220,.4);
+  background: linear-gradient(90deg, rgba(230,194,120,.05), transparent 70%);
+  padding-left: 14px;
 }
-.numo-card:hover::after { opacity: 1; }
+.numo-card:hover::before { height: 62%; }
 
 .numo-head {
-  display: flex; align-items: flex-start; gap: 18px;
-  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+  grid-column: 1;
+  grid-row: 1 / span 2;
 }
 .numo-num {
-  position: relative;
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: clamp(3rem, 7vw, 4.4rem);
-  line-height: .9;
+  font-size: clamp(2.8rem, 13vw, 4.6rem);
+  line-height: .86;
+  letter-spacing: -.04em;
   background: linear-gradient(140deg, var(--au-100), var(--au-300) 55%, var(--cy-200));
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 30px rgba(230,194,120,.2);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 .master-tag {
   display: inline-block;
   font-family: var(--ff-tech);
-  font-size: .6rem; font-weight: 700;
-  letter-spacing: .22em;
-  padding: 3px 10px;
-  margin-top: 6px;
-  border-radius: 999px;
+  font-size: .54rem; font-weight: 800;
+  letter-spacing: .22em; text-transform: uppercase;
   color: var(--cy-200);
   background: rgba(43,228,220,.12);
-  border: 1px solid var(--hair-cyan);
-  text-transform: uppercase;
+  border: 1px solid var(--hair-c);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin: 4px 0 0;
 }
 .numo-label {
+  grid-column: 2;
   font-family: var(--ff-tech);
-  font-size: .76rem; font-weight: 700;
-  letter-spacing: .2em;
-  text-transform: uppercase;
+  font-size: .68rem; font-weight: 800;
+  letter-spacing: .24em; text-transform: uppercase;
   color: var(--au-200);
-  margin-bottom: 6px;
+  margin: 0 0 4px;
+  text-align: left;
 }
 .numo-txt {
-  font-size: .94rem;
-  line-height: 1.72;
-  color: var(--obs-ink);
+  grid-column: 2;
+  font-size: .9rem;
+  line-height: 1.68;
+  color: var(--ink-dim);
+  text-align: left;
+  margin: 0;
+}
+
+/* Detail + link jadi strip bawah, bukan kartu terpisah */
+.panel--subtle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 0 0 auto;
+  max-width: 720px;
+  width: 100%;
+  margin: 12px auto 0;
+  padding: 14px 0 0;
+  border: none;
+  border-top: 1px solid rgba(255,255,255,.07);
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.panel--subtle .panel-body {
+  align-items: flex-start;
+  text-align: left;
+  gap: 10px;
 }
 .numo-detail {
-  font-size: .96rem;
-  line-height: 1.78;
-  color: var(--obs-ink);
-  max-width: 72ch;
-  margin-bottom: 16px;
+  font-size: .88rem;
+  line-height: 1.7;
+  color: var(--ink-dim);
+  text-align: left;
+  max-width: 68ch;
+  margin: 0;
 }
 
 
 /* ============================================================
-   9 · BAB 7 — TAROT NAMA (frame emas baru)
+   10 · BAB 7 — TAROT NAMA: kartu tunggal besar, teks di bawah
+   Komposisi vertikal (kartu → nama → caption → pill),
+   bukan panel horizontal.
    ============================================================ */
+#ch7 .panel,
+.panel-tarot,
 .panel--tarot {
-  background:
-    radial-gradient(circle at 20% 10%, rgba(43,228,220,.08), transparent 60%),
-    linear-gradient(160deg, rgba(10,20,40,.72), rgba(4,9,19,.88));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 10px 16px;
+  max-width: 560px;
+  margin-inline: auto;
+  overflow: visible;
 }
+.panel--tarot::before, .panel--tarot::after { content: none; }
 
 .name-tarot-frame {
   position: relative;
-  width: min(280px, 76vw);
+  flex: 0 0 auto;
+  width: min(42vh, 230px);
   aspect-ratio: 620 / 980;
-  border-radius: 24px;
-  padding: 10px;
-  background:
-    linear-gradient(140deg, var(--au-100) 0%, var(--au-300) 30%, var(--au-500) 55%, var(--au-300) 80%, var(--au-100) 100%);
+  margin: 0;
+  padding: 8px;
+  border: none;
+  border-radius: 22px;
+  background: linear-gradient(140deg, var(--au-100), var(--au-300) 32%, var(--au-500) 58%, var(--au-300) 80%, var(--au-100));
   box-shadow:
-    0 50px 100px -30px rgba(0,0,0,.95),
-    0 0 60px -20px rgba(230,194,120,.45),
-    inset 0 0 0 1px rgba(255,245,214,.4);
-  transform-style: preserve-3d;
-  animation: frame-float 7s ease-in-out infinite;
+    0 50px 100px -32px rgba(0,0,0,.95),
+    0 0 60px -22px rgba(230,194,120,.45);
   overflow: visible;
+  animation: tarot-name-float 7s ease-in-out infinite;
+  transform-style: preserve-3d;
 }
-.name-tarot-frame::before {
-  /* lekuk sinar diagonal (sheen) */
-  content: "";
-  position: absolute; inset: 10px;
-  border-radius: 18px;
-  background: linear-gradient(130deg, transparent 40%, rgba(255,255,255,.14) 50%, transparent 60%);
-  pointer-events: none;
-  z-index: 5;
-}
-@keyframes frame-float {
-  50% { transform: translateY(-10px) rotateX(2deg) rotateY(-2deg); }
-}
-
-.name-tarot-frame img,
-.name-tarot-plaque {
-  border-radius: 16px;
-  overflow: hidden;
+@keyframes tarot-name-float {
+  50% { transform: translateY(-10px) rotateX(3deg) rotateY(-3deg); }
 }
 .name-tarot-frame img {
+  position: relative; z-index: 2;
   width: 100%; height: 100%;
   object-fit: cover;
+  display: block;
+  border-radius: 15px;
   background: linear-gradient(160deg, var(--obs-2), var(--obs-0));
 }
 .name-tarot-plaque {
-  inset: 10px;
-  padding: 18px 14px;
+  position: absolute;
+  inset: 8px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 12px;
+  border-radius: 15px;
   background:
     radial-gradient(circle at 50% 30%, rgba(43,228,220,.14), transparent 65%),
     linear-gradient(160deg, var(--obs-2), var(--obs-0));
-  border: 1px dashed rgba(255,245,214,.3);
 }
 .tarot-frame-sheen {
-  inset: 10px;
-  border-radius: 16px;
-  background: radial-gradient(circle 180px at var(--glx,50%) var(--gly,30%), rgba(255,248,224,.3), rgba(43,228,220,.1) 45%, transparent 72%);
+  position: absolute;
+  inset: 8px;
+  z-index: 3;
+  border-radius: 15px;
+  pointer-events: none;
+  background: radial-gradient(circle 170px at var(--glx,50%) var(--gly,30%), rgba(255,248,224,.28), rgba(43,228,220,.1) 46%, transparent 72%);
   mix-blend-mode: screen;
 }
 
 .tarot-plaque {
   width: 100%; height: 100%;
   display: flex; flex-direction: column;
-  justify-content: space-between; align-items: center;
-  border: 1px dashed rgba(230,194,120,.4);
-  border-radius: 12px;
-  padding: 14px 12px;
+  align-items: center; justify-content: space-between;
+  border: 1px dashed rgba(230,194,120,.38);
+  border-radius: 11px;
+  padding: 12px 10px;
 }
 .tarot-plaque-top {
-  width: 100%; display: flex; justify-content: space-between;
+  width: 100%;
+  display: flex; justify-content: space-between; align-items: center;
   font-family: var(--ff-tech);
-  font-size: .64rem; font-weight: 700;
-  letter-spacing: .22em;
+  font-size: .6rem; font-weight: 800;
+  letter-spacing: .2em; text-transform: uppercase;
   color: var(--cy-200);
 }
-.tarot-plaque-emblem { padding: 6px; }
-.tarot-plaque-emblem .emblem-3d { width: 110px; height: 110px; }
+.tarot-plaque-emblem { display: grid; place-items: center; padding: 6px; }
+.tarot-plaque-emblem .emblem-3d { width: 92px; height: 92px; }
 .tarot-plaque.is-reversed .tarot-plaque-emblem { transform: rotate(180deg); }
 .tarot-plaque-suit {
   font-family: var(--ff-display);
-  font-size: .72rem;
+  font-size: .66rem;
   letter-spacing: .3em;
+  text-transform: uppercase;
   color: var(--au-200);
+}
+
+#ch7 .panel-body {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px; width: 100%;
+}
+#nameTarotName {
+  font-family: var(--ff-display);
+  font-size: clamp(1.7rem, 6vw, 2.4rem);
+  line-height: 1.04;
+  margin: 0;
+  background: linear-gradient(120deg, var(--au-100), var(--au-300) 55%, var(--cy-200));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+#nameTarotDesc {
+  text-align: left;
+  font-size: .92rem;
+  line-height: 1.7;
+  color: var(--ink-dim);
+  max-width: 48ch;
+  margin: 0;
+}
+#nameTarotDetail {
+  display: inline-block;
+  font-family: var(--ff-tech);
+  font-size: .68rem; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--cy-200);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(43,228,220,.08);
+  border: 1px solid var(--hair-c);
+  margin: 0;
 }
 
 
 /* ============================================================
-   10 · BAB 8 — PANGGUNG 3 KARTU TAROT (flip 3D baru)
+   11 · BAB 8 — TAROT 3 KARTU: SWIPE ROW HORIZONTAL
+   Setiap kartu = satu slide snap-x selebar layar.
+   Tafsir = sheet yang meluncur naik di bagian bawah slide.
    ============================================================ */
-.tarot-stage-wrap { margin: 28px 0 10px; }
+#ch8.chapter {
+  justify-content: flex-start;
+  padding: calc(var(--top-h) + 24px) 0 calc(var(--nav-h) + 18px);
+}
+#ch8 .chapter-head--row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+#ch8 .kicker { justify-content: flex-start; }
+#ch8 .chapter-head--row h2 { font-size: clamp(1.4rem, 5.4vw, 2.1rem); text-align: left; }
+#flipAllBtn { flex: 0 0 auto; }
 
+.tarot-stage-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Aura panggung jadi cahaya lantai di belakang slide */
 .tarot-pedestal-aura {
-  bottom: -28px;
-  width: min(1100px, 96%);
-  height: 180px;
-  background:
-    radial-gradient(ellipse at center, rgba(230,194,120,.2) 0%, rgba(43,228,220,.14) 36%, transparent 70%);
+  position: absolute;
+  left: 50%; bottom: 6%;
+  width: min(900px, 120%);
+  height: 220px;
+  transform: translateX(-50%);
   border: none;
-  filter: blur(4px);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(230,194,120,.18) 0%, rgba(43,228,220,.12) 38%, transparent 72%);
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: 0;
   animation: pedestal-pulse 5s ease-in-out infinite;
 }
-@keyframes pedestal-pulse {
-  50% { opacity: .75; transform: translateX(-50%) scale(1.04); }
-}
+@keyframes pedestal-pulse { 50% { opacity: .7; transform: translateX(-50%) scale(1.05); } }
 
+/* ROW = carousel snap horizontal */
 .tarot-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
-  align-items: start;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
+.tarot-row::-webkit-scrollbar { display: none; }
 
-.tarot-card { cursor: pointer; outline: none; display: flex; flex-direction: column; gap: 18px; }
-.tarot-card:focus-visible .tarot-stage-slot {
-  outline: 2px solid var(--cy-300); outline-offset: 6px; border-radius: 22px;
+/* Tiap kartu = slide selebar viewport */
+.tarot-card {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 20px;
+  box-sizing: border-box;
+  cursor: pointer;
+  outline: none;
 }
 
 .tarot-stage-slot {
+  flex: 0 0 auto;
   width: 100%;
-  max-width: 280px;
-  margin: 0 auto;
+  max-width: min(46vh, 250px);
+  margin: 0 auto 14px;
   aspect-ratio: 5 / 7.8;
   perspective: 1600px;
   position: relative;
 }
+.tarot-card:focus-visible .tarot-stage-slot {
+  outline: 2px solid var(--cy-300);
+  outline-offset: 6px;
+  border-radius: 22px;
+}
+
 .tarot-inner {
-  position: relative; width: 100%; height: 100%;
+  position: relative;
+  width: 100%; height: 100%;
   transform-style: preserve-3d;
-  transition: transform 860ms cubic-bezier(.22,.85,.28,1);
+  transition: transform 820ms cubic-bezier(.22,.85,.28,1);
   animation: card-float 6s ease-in-out infinite;
 }
-@keyframes card-float {
-  50% { transform: translateY(-8px); }
-}
-.tarot-card:hover .tarot-inner { transform: translateY(-10px) scale(1.025); animation: none; }
+@keyframes card-float { 50% { transform: translateY(-8px); } }
+.tarot-card:hover .tarot-inner { transform: translateY(-10px) scale(1.02); animation: none; }
 .tarot-card.flipped .tarot-inner { transform: rotateY(180deg); animation: none; }
 .tarot-card.flipped:hover .tarot-inner { transform: rotateY(180deg) translateY(-6px) scale(1.02); }
 
 .tarot-face {
   position: absolute; inset: 0;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: none;
   border-radius: 20px;
-  padding: 10px;
+  padding: 16px 13px;
   overflow: hidden;
   display: flex; flex-direction: column;
   align-items: center; justify-content: space-between;
+  box-shadow: 0 34px 70px -26px rgba(0,0,0,.95);
 }
 .tarot-face::before {
-  /* bingkai emas prismatic */
   content: "";
   position: absolute; inset: 0;
   border-radius: 20px;
@@ -1166,730 +1271,744 @@ main#main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px)
   -webkit-mask-composite: xor;
           mask-composite: exclude;
   pointer-events: none;
+  z-index: 4;
+}
+.tarot-face::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle 160px at var(--glx,50%) var(--gly,30%), rgba(255,248,224,.22), rgba(43,228,220,.08) 46%, transparent 72%);
+  mix-blend-mode: screen;
+  opacity: .7;
+  z-index: 3;
 }
 
-/* Belakang kartu — motif konstelasi gold on obsidian */
-.tarot-back {
-  transform: rotateY(180deg);
+/* Sisi tertutup — motif konstelasi */
+.tarot-front {
   justify-content: space-between;
-  gap: 10px;
-  padding: 18px 14px;
   background:
-    radial-gradient(circle at 50% 50%, rgba(230,194,120,.12), transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(230,194,120,.12), transparent 62%),
     linear-gradient(170deg, #0e1f3d 0%, #050b16 100%);
 }
-.tarot-back::after {
-  /* motif rosette konstelasi */
-  content: "";
-  position: absolute; inset: 24px;
-  border-radius: 12px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 320' fill='none'><g stroke='%23e6c278' stroke-opacity='.6' stroke-width='1'><circle cx='100' cy='160' r='78'/><circle cx='100' cy='160' r='56'/><circle cx='100' cy='160' r='32'/><path d='M100 60 L100 260 M20 160 L180 160 M40 100 L160 220 M160 100 L40 220'/></g><g fill='%23f8e6b8'><circle cx='100' cy='60' r='2.2'/><circle cx='100' cy='260' r='2.2'/><circle cx='20' cy='160' r='2.2'/><circle cx='180' cy='160' r='2.2'/><circle cx='100' cy='160' r='3.2'/></g><g fill='%232be4dc' fill-opacity='.8'><circle cx='40' cy='100' r='1.6'/><circle cx='160' cy='100' r='1.6'/><circle cx='40' cy='220' r='1.6'/><circle cx='160' cy='220' r='1.6'/></g></svg>");
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: .9;
-  pointer-events: none;
-}
-
-/* Isi belakang (sebelum flip) */
 .tarot-ornament-wrap {
+  position: relative; z-index: 2;
   width: 100%; flex: 1 1 auto;
   display: grid; place-items: center;
-  position: relative; z-index: 2;
+  padding: 4px 0;
 }
 .tarot-ornament-svg {
-  width: 72%; max-height: 220px; height: auto;
-  filter: drop-shadow(0 0 16px rgba(248,230,184,.3));
-  transition: transform var(--t-med) var(--e-out);
+  width: 74%; max-height: 210px; height: auto;
+  filter: drop-shadow(0 0 18px rgba(248,230,184,.3));
+  transition: transform 420ms var(--e-out);
 }
 .tarot-card:hover .tarot-ornament-svg { transform: scale(1.05) rotate(-2deg); }
 .tarot-hint {
+  position: relative; z-index: 2;
   font-family: var(--ff-tech);
-  font-size: .68rem;
-  letter-spacing: .24em;
-  text-transform: uppercase;
+  font-size: .64rem; font-weight: 700;
+  letter-spacing: .24em; text-transform: uppercase;
   color: var(--au-200);
-  z-index: 2; position: relative;
 }
 .tarot-posisi {
+  position: relative; z-index: 2;
   font-family: var(--ff-tech);
-  font-size: .68rem; font-weight: 700;
+  font-size: .62rem; font-weight: 800;
   letter-spacing: .24em; text-transform: uppercase;
   color: var(--cy-200);
-  padding: 5px 14px;
+  padding: 4px 13px;
   border-radius: 999px;
   background: rgba(43,228,220,.1);
-  border: 1px solid var(--hair-cyan);
-  position: relative; z-index: 2;
+  border: 1px solid var(--hair-c);
 }
 .tarot-backdesain { display: none; }
 
-/* Depan (kartu terbuka) */
-.tarot-front {
+/* Sisi terbuka */
+.tarot-back {
+  transform: rotateY(180deg);
   justify-content: space-between;
-  padding: 18px 14px;
+  gap: 8px;
   background:
-    radial-gradient(circle at 50% 20%, rgba(230,194,120,.14), transparent 60%),
+    radial-gradient(circle at 50% 22%, rgba(230,194,120,.14), transparent 60%),
     linear-gradient(170deg, #0d1c34 0%, #050b16 100%);
 }
 .tarot-art-box {
-  position: relative;
+  position: relative; z-index: 2;
   width: 100%; flex: 1 1 auto; min-height: 0;
   display: grid; place-items: center;
   border-radius: 12px;
   overflow: hidden;
 }
 .tarot-img {
+  position: relative; z-index: 2;
   max-width: 100%; max-height: 100%;
+  width: auto; height: auto;
   object-fit: contain;
   border-radius: 10px;
-  filter: drop-shadow(0 12px 24px rgba(0,0,0,.72));
-  z-index: 2; position: relative;
+  filter: drop-shadow(0 12px 26px rgba(0,0,0,.72));
 }
 .tarot-img.reversed { transform: rotate(180deg); }
 .tarot-img.is-missing { display: none; }
 .tarot-art-fallback { position: absolute; inset: 0; z-index: 1; }
 
 .tarot-nama {
+  position: relative; z-index: 2;
   font-family: var(--ff-display);
-  font-size: 1.1rem; font-weight: 700;
+  font-size: 1.04rem; font-weight: 700;
+  line-height: 1.22;
   text-align: center;
-  line-height: 1.25;
   color: var(--au-200);
-  letter-spacing: -.01em;
 }
 .tarot-terbalik {
   display: inline-block;
   font-family: var(--ff-tech);
-  font-size: .62rem; font-weight: 700;
+  font-size: .58rem; font-weight: 800;
   letter-spacing: .18em; text-transform: uppercase;
   color: #ffb88c;
   background: rgba(255,130,75,.14);
   border: 1px solid rgba(255,130,75,.4);
   border-radius: 999px;
-  padding: 2px 10px;
-  margin-left: 6px;
+  padding: 2px 9px;
+  margin-left: 5px;
   vertical-align: middle;
 }
 
-/* Drawer tafsir — redesign total, tanpa scrollbar bersarang */
+/* ---- SHEET TAFSIR: meluncur naik di bawah slide ---- */
 .tarot-drawer {
   position: relative;
-  padding: 22px 22px 20px;
-  border-radius: var(--r-md);
-  background: linear-gradient(160deg, rgba(10,21,42,.78), rgba(4,9,19,.9));
-  border: 1px solid rgba(255,255,255,.05);
-  overflow: visible !important;
-  max-height: none !important;
-  transition: border-color var(--t-med) var(--e-out), box-shadow var(--t-med) var(--e-out);
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px 18px 14px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-bottom: none;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, rgba(10,21,42,.9), rgba(4,9,19,.96));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 -18px 50px -28px rgba(0,0,0,.95);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateY(14px);
+  opacity: .92;
+  transition: transform 460ms var(--e-spring), opacity 320ms var(--e-out), border-color 320ms var(--e-out), box-shadow 320ms var(--e-out);
 }
 .tarot-drawer::before {
   content: "";
-  position: absolute; top: 0; left: 20px; right: 20px; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--au-300), var(--cy-300), transparent);
-  opacity: .7;
+  position: sticky;
+  top: 0;
+  align-self: center;
+  width: 42px; height: 4px;
+  flex: 0 0 auto;
+  margin: 0 0 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--au-300), var(--cy-300));
+  opacity: .85;
 }
 .tarot-card.flipped .tarot-drawer {
-  border-color: var(--hair-cyan);
-  box-shadow: 0 24px 50px -24px rgba(0,0,0,.92), 0 0 32px -16px rgba(43,228,220,.4);
+  transform: translateY(0);
+  opacity: 1;
+  border-color: var(--hair-c);
+  box-shadow: 0 -22px 60px -26px rgba(0,0,0,.95), 0 0 34px -18px rgba(43,228,220,.4);
 }
 
 .tarot-drawer-head {
+  flex: 0 0 auto;
   display: flex; justify-content: space-between; align-items: center;
   gap: 10px;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
   border-bottom: 1px dashed rgba(230,194,120,.2);
 }
 .tarot-drawer-pos {
   font-family: var(--ff-tech);
-  font-size: .68rem; font-weight: 700;
-  letter-spacing: .22em; text-transform: uppercase;
+  font-size: .64rem; font-weight: 800;
+  letter-spacing: .24em; text-transform: uppercase;
   color: var(--cy-200);
 }
 .tarot-drawer-state {
   font-family: var(--ff-tech);
-  font-size: .66rem; font-weight: 700;
+  font-size: .6rem; font-weight: 800;
   letter-spacing: .18em; text-transform: uppercase;
   color: var(--au-200);
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(230,194,120,.08);
-  border: 1px solid var(--hair-gold);
+  border: 1px solid var(--hair-g);
 }
 .tarot-drawer-title {
+  flex: 0 0 auto;
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  font-size: clamp(1.1rem, 4.6vw, 1.35rem);
+  line-height: 1.24;
   color: var(--au-200);
-  margin: 0 0 12px;
-  letter-spacing: -.005em;
   text-align: left;
-  line-height: 1.25;
+  margin: 0 0 10px;
 }
 .tarot-prompt {
   font-family: var(--ff-body);
-  font-size: .9rem;
+  font-size: .88rem;
   line-height: 1.7;
-  color: var(--obs-ink-soft);
+  color: var(--ink-soft);
   text-align: left;
   margin: 0;
 }
 
-/* FIX teks tafsir — selalu tampil penuh */
+/* TAFSIR — selalu penuh, rata kiri, font seragam */
 .tarot-tafsir {
   font-family: var(--ff-body);
-  font-size: .96rem;
-  line-height: 1.78;
-  color: var(--obs-ink);
+  font-size: .95rem;
+  line-height: 1.76;
+  color: var(--ink);
   text-align: left;
   text-wrap: pretty;
   overflow: visible !important;
   max-height: none !important;
   margin: 0;
 }
-.tarot-card.flipped .tarot-tafsir { display: block !important; }
-
-/* Panel jembatan */
-.panel--bridge {
-  margin-top: 36px;
-  padding: 28px 32px;
-  border-radius: var(--r-md);
-  background: linear-gradient(160deg, rgba(10,21,42,.78), rgba(4,9,19,.9));
-  border: 1px solid rgba(255,255,255,.05);
-  border-left: 3px solid var(--au-300);
+.tarot-card.flipped .tarot-tafsir {
+  display: block !important;
+  animation: tafsir-rise 420ms var(--e-out);
 }
-.panel--bridge::before,
-.panel--bridge::after { display: none; }
+@keyframes tafsir-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Jembatan — strip tipis di bawah carousel */
+.panel--bridge {
+  flex: 0 0 auto;
+  display: block;
+  margin: 10px 20px 0;
+  padding: 12px 16px;
+  border: none;
+  border-left: 2px solid var(--au-300);
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(90deg, rgba(230,194,120,.07), transparent 80%);
+  box-shadow: none;
+  overflow: visible;
+}
+.panel--bridge::before, .panel--bridge::after { content: none; }
 .bridge-text {
   font-family: var(--ff-body);
-  font-size: 1.02rem;
-  line-height: 1.82;
-  color: var(--obs-ink);
-  max-width: 72ch;
+  font-size: .88rem;
+  line-height: 1.7;
+  color: var(--ink-dim);
+  text-align: left;
+  max-width: 70ch;
   margin: 0;
 }
 
-.panel--subtle {
-  margin-top: 24px;
-  padding: 28px 30px;
-  display: block;
+/* Slot stage 3D (bila model3d aktif) */
+.tarot-stage-slot.stage3d-host {
+  max-width: min(46vh, 250px);
+  aspect-ratio: 5 / 7.2;
+  border-radius: 20px;
+  border: 1px solid var(--hair-g);
+  background: radial-gradient(circle at 50% 40%, rgba(230,194,120,.12), rgba(4,9,19,.88) 72%);
+  box-shadow: 0 30px 64px -26px rgba(0,0,0,.94);
+  transition: border-color 320ms var(--e-out), box-shadow 320ms var(--e-out);
 }
+.tarot-card.flipped .tarot-stage-slot.stage3d-host {
+  border-color: var(--cy-300);
+  box-shadow: 0 34px 70px -22px rgba(0,0,0,.95), 0 0 44px -14px rgba(43,228,220,.5);
+}
+.tarot-stage-pos-pill {
+  position: absolute;
+  top: 12px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+}
+.name-tarot-frame.has-model3d .name-tarot-plaque { padding: 0; }
+.name-tarot-frame.has-model3d img { display: none; }
+.ency-model3d-stage--tarot {
+  width: min(300px, 100%);
+  height: 390px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--hair-g);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(230,194,120,.12), transparent 65%),
+    linear-gradient(160deg, var(--obs-2), var(--obs-0));
+}
+.stage3d-canvas { display: block; width: 100%; height: 100%; }
+.stage3d-host { position: relative; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
 
 
 /* ============================================================
-   11 · BAB 9 — PENUTUP + FOOTER
+   12 · BAB 9 — PENUTUP: layar aksi penuh
    ============================================================ */
-.chapter-end { text-align: center; padding-bottom: 120px; }
+#ch9.chapter-end {
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+}
 .chapter-end .kicker { justify-content: center; }
-.chapter-end h2 { margin-bottom: 20px; }
+.chapter-end h2 {
+  font-family: var(--ff-display);
+  font-size: clamp(2rem, 9vw, 3.4rem);
+  line-height: 1;
+  margin: 0 0 18px;
+}
 .end-copy {
-  max-width: 64ch;
+  max-width: 46ch;
   margin: 0 auto;
-  color: var(--obs-ink-dim);
-  line-height: 1.85;
+  font-size: .92rem;
+  line-height: 1.8;
+  color: var(--ink-dim);
 }
 .end-copy .link-gold {
-  padding: 4px 12px;
-  font-size: .82rem;
-  margin: 3px;
+  padding: 5px 12px;
+  font-size: .68rem;
+  letter-spacing: .12em;
+  margin: 4px 3px;
 }
 .end-actions {
-  display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
-  margin-top: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  margin: 28px auto 0;
 }
-
-.foot {
-  margin-top: 60px;
-  padding: 44px 24px 56px;
-  text-align: center;
-  font-family: var(--ff-tech);
-  font-size: .78rem;
-  letter-spacing: .04em;
-  color: var(--obs-ink-soft);
-  border-top: 1px solid rgba(255,255,255,.05);
-  background: linear-gradient(180deg, transparent, rgba(2,5,11,.6));
-}
-.foot p { max-width: 720px; margin: 0 auto; }
+.end-actions .btn-gold,
+.end-actions .btn-ghost { width: 100%; }
 
 
 /* ============================================================
-   12 · HALAMAN ENSIKLOPEDIA — redesign penuh
-   Selektor sudah ada di styles.css (body main.ency ...).
-   Grid WAJIB tetap: 3 kolom desktop, 2 kolom ≤560px.
+   13 · HALAMAN ENSIKLOPEDIA — layout baru
+   Feed shell DIMATIKAN di sini (halaman ini scroll normal).
+   Kartu jadi tile portrait dengan nomor besar, bukan grid datar.
    ============================================================ */
+html:has(main.ency), body:has(main.ency) { height: auto; overflow: visible; }
+body:has(main.ency) { overflow-x: hidden; }
+body:has(main.ency) > footer.foot { display: block; }
+
 body main.ency {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 140px clamp(18px, 4vw, 48px) 100px;
   position: relative;
   z-index: 10;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: calc(var(--top-h) + 48px) clamp(16px, 4vw, 40px) 90px;
+  overflow: visible;
+  scroll-snap-type: none;
 }
 
 body main.ency .back {
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--ff-tech);
-  font-size: .74rem; font-weight: 700;
-  letter-spacing: .22em; text-transform: uppercase;
+  font-size: .7rem; font-weight: 800;
+  letter-spacing: .24em; text-transform: uppercase;
   color: var(--cy-200);
   text-decoration: none;
   padding: 10px 18px;
   border-radius: 999px;
   background: rgba(43,228,220,.07);
-  border: 1px solid var(--hair-cyan);
-  margin-bottom: 28px;
-  transition: all var(--t-fast) var(--e-out);
+  border: 1px solid var(--hair-c);
+  margin-bottom: 22px;
+  transition: all 220ms var(--e-out);
 }
-body main.ency .back::before { content: "←"; font-size: 1rem; }
 body main.ency .back:hover {
   color: var(--obs-0);
   background: linear-gradient(120deg, var(--cy-200), var(--cy-300));
   border-color: transparent;
   transform: translateX(-3px);
-  box-shadow: 0 14px 28px -12px rgba(43,228,220,.6);
 }
 
 body main.ency h1 {
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: clamp(2.4rem, 6vw, 4rem);
-  line-height: 1;
-  letter-spacing: -.02em;
-  color: var(--obs-ink);
-  margin: 10px 0 8px;
+  font-size: clamp(2.2rem, 9vw, 4rem);
+  line-height: .98;
+  letter-spacing: -.025em;
+  color: var(--ink);
+  margin: 6px 0 14px;
 }
-body main.ency > h1 + p,
-body main.ency > p:first-of-type {
-  font-size: 1.04rem;
-  color: var(--obs-ink-dim);
-  max-width: 68ch;
-  line-height: 1.78;
-  margin-bottom: 28px;
-}
-
 body main.ency h2 {
+  position: relative;
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: clamp(1.5rem, 3.6vw, 2.2rem);
+  font-size: clamp(1.3rem, 4.6vw, 2rem);
   color: var(--au-200);
-  margin: 52px 0 16px;
+  margin: 44px 0 14px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255,255,255,.05);
-  position: relative;
+  border-bottom: 1px solid rgba(255,255,255,.06);
 }
 body main.ency h2::after {
   content: "";
-  position: absolute; bottom: -1px; left: 0;
-  width: 80px; height: 1px;
+  position: absolute; left: 0; bottom: -1px;
+  width: 72px; height: 1px;
   background: linear-gradient(90deg, var(--au-300), var(--cy-300));
 }
-
 body main.ency h3 {
   font-family: var(--ff-tech);
-  font-size: 1.02rem; font-weight: 700;
-  letter-spacing: .06em;
+  font-size: .96rem; font-weight: 800;
+  letter-spacing: .08em;
   color: var(--cy-200);
-  margin: 24px 0 10px;
+  margin: 22px 0 8px;
 }
-
 body main.ency p {
-  font-size: .98rem;
-  color: var(--obs-ink-dim);
-  line-height: 1.8;
-  max-width: 72ch;
-  margin-bottom: 18px;
+  font-size: .95rem;
+  line-height: 1.78;
+  color: var(--ink-dim);
+  max-width: 70ch;
+  margin-bottom: 16px;
 }
 
-/* ---- hero section ensiklopedia ---- */
 .ency-hero-head {
-  display: flex; align-items: center;
-  gap: 28px; flex-wrap: wrap;
-  margin: 16px 0 32px;
-  padding: 36px clamp(20px, 3vw, 44px);
-  border-radius: var(--r-lg);
-  background: linear-gradient(160deg, rgba(14,28,52,.82), rgba(4,9,19,.92));
-  border: 1px solid rgba(255,255,255,.05);
-  box-shadow: 0 40px 80px -38px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,245,214,.05);
-  position: relative; overflow: hidden;
-}
-.ency-hero-head::before {
-  content: "";
-  position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--au-300) 30%, var(--cy-300) 50%, var(--au-300) 70%, transparent);
+  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  margin: 10px 0 26px;
+  padding: 24px 20px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(14,28,52,.8), rgba(4,9,19,.92));
+  border: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 36px 76px -36px rgba(0,0,0,.95);
 }
 .ency-hero-head h1 { margin: 0 !important; }
 .ency-hero-icon { flex: 0 0 auto; }
-
 .ency-sec-head {
-  display: flex; align-items: center; gap: 18px;
-  margin: 52px 0 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255,255,255,.05);
-  position: relative;
-}
-.ency-sec-head::after {
-  content: "";
-  position: absolute; bottom: -1px; left: 0;
-  width: 80px; height: 1px;
-  background: linear-gradient(90deg, var(--cy-300), var(--au-300));
+  display: flex; align-items: center; gap: 16px;
+  margin: 44px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
 }
 .ency-sec-head h2 { margin: 0 !important; padding: 0 !important; border: none !important; }
 
-/* ---- grid 12 kartu WAJIB 3 kolom desktop, 2 kolom ≤560px ---- */
+/* GRID 12 ITEM — tile portrait, 3 kolom desktop / 2 kolom ≤560px */
 body main.ency .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin: 28px 0;
+  gap: 16px;
+  margin: 24px 0;
 }
 
-/* ---- kartu ensiklopedia (shio, zodiak) ---- */
 body main.ency .card {
   position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 28px 24px;
-  border-radius: var(--r-md);
-  background: linear-gradient(160deg, rgba(14,28,52,.82), rgba(4,9,19,.92));
-  border: 1px solid rgba(255,255,255,.05);
+  justify-content: flex-end;     /* nama menumpuk di bawah tile */
+  align-items: flex-start;
+  gap: 4px;
+  aspect-ratio: 3 / 4;           /* tile portrait, bukan kotak teks datar */
+  padding: 16px 16px 18px;
+  border-radius: 22px;
   text-decoration: none;
-  color: var(--obs-ink);
-  box-shadow: 0 24px 50px -26px rgba(0,0,0,.92);
+  color: var(--ink);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(43,228,220,.14), transparent 62%),
+    linear-gradient(170deg, rgba(14,28,52,.9), rgba(4,9,19,.96));
+  border: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 26px 54px -30px rgba(0,0,0,.95);
   transform-style: preserve-3d;
-  transition:
-    transform var(--t-med) var(--e-out),
-    border-color var(--t-med) var(--e-out),
-    box-shadow var(--t-med) var(--e-out);
-  animation: ency-card-in 600ms var(--e-out) backwards;
+  transition: transform 420ms var(--e-out), border-color 300ms var(--e-out), box-shadow 300ms var(--e-out);
+  animation: tile-in 560ms var(--e-out) backwards;
 }
-
-/* animasi masuk berjenjang 12 item */
-body main.ency .card:nth-child(1)  { animation-delay:  40ms; }
-body main.ency .card:nth-child(2)  { animation-delay:  90ms; }
-body main.ency .card:nth-child(3)  { animation-delay: 140ms; }
-body main.ency .card:nth-child(4)  { animation-delay: 190ms; }
-body main.ency .card:nth-child(5)  { animation-delay: 240ms; }
-body main.ency .card:nth-child(6)  { animation-delay: 290ms; }
-body main.ency .card:nth-child(7)  { animation-delay: 340ms; }
-body main.ency .card:nth-child(8)  { animation-delay: 390ms; }
-body main.ency .card:nth-child(9)  { animation-delay: 440ms; }
-body main.ency .card:nth-child(10) { animation-delay: 490ms; }
-body main.ency .card:nth-child(11) { animation-delay: 540ms; }
-body main.ency .card:nth-child(12) { animation-delay: 590ms; }
-
-@keyframes ency-card-in {
-  from { opacity: 0; transform: perspective(900px) rotateX(10deg) translateY(20px); }
-  to   { opacity: 1; transform: perspective(900px) rotateX(0deg)  translateY(0);   }
+@keyframes tile-in {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to   { opacity: 1; transform: none; }
 }
+body main.ency .card:nth-child(1)  { animation-delay:  30ms; }
+body main.ency .card:nth-child(2)  { animation-delay:  70ms; }
+body main.ency .card:nth-child(3)  { animation-delay: 110ms; }
+body main.ency .card:nth-child(4)  { animation-delay: 150ms; }
+body main.ency .card:nth-child(5)  { animation-delay: 190ms; }
+body main.ency .card:nth-child(6)  { animation-delay: 230ms; }
+body main.ency .card:nth-child(7)  { animation-delay: 270ms; }
+body main.ency .card:nth-child(8)  { animation-delay: 310ms; }
+body main.ency .card:nth-child(9)  { animation-delay: 350ms; }
+body main.ency .card:nth-child(10) { animation-delay: 390ms; }
+body main.ency .card:nth-child(11) { animation-delay: 430ms; }
+body main.ency .card:nth-child(12) { animation-delay: 470ms; }
 
+/* Nomor urut raksasa sebagai latar tile */
 body main.ency .card::before {
-  content: "";
-  position: absolute; top: 0; left: 0; right: 0; height: 1.5px;
-  background: linear-gradient(90deg, transparent, var(--au-300) 40%, var(--cy-300) 60%, transparent);
-  opacity: 0;
-  transition: opacity var(--t-fast) var(--e-out);
+  content: counter(ency-i, decimal-leading-zero);
+  counter-increment: ency-i;
+  position: absolute;
+  top: -6px; right: 6px;
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 9vw, 5.6rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(230,194,120,.2);
+  pointer-events: none;
 }
+body main.ency .grid { counter-reset: ency-i; }
+
 body main.ency .card::after {
   content: "";
   position: absolute; inset: 0;
-  background: radial-gradient(circle 200px at var(--glx, 50%) var(--gly, 25%), rgba(43,228,220,.14), transparent 70%);
+  background: radial-gradient(circle 200px at 50% 20%, rgba(43,228,220,.16), transparent 70%);
   opacity: 0;
-  transition: opacity var(--t-fast) var(--e-out);
+  transition: opacity 260ms var(--e-out);
   pointer-events: none;
 }
 body main.ency .card:hover {
-  transform: perspective(900px) rotateX(-5deg) rotateY(5deg) translateY(-6px);
-  border-color: var(--hair-gold);
-  box-shadow:
-    0 36px 70px -26px rgba(0,0,0,.96),
-    0 0 46px -18px rgba(230,194,120,.4),
-    0 0 24px -14px rgba(43,228,220,.3);
+  transform: perspective(900px) rotateX(-4deg) rotateY(4deg) translateY(-6px);
+  border-color: var(--hair-g);
+  box-shadow: 0 40px 76px -28px rgba(0,0,0,.96), 0 0 44px -20px rgba(230,194,120,.4);
 }
-body main.ency .card:hover::before,
 body main.ency .card:hover::after { opacity: 1; }
 
 body main.ency .card b {
+  position: relative;
+  z-index: 2;
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: clamp(1.15rem, 3.4vw, 1.5rem);
+  line-height: 1.12;
   display: block;
-  margin-bottom: 4px;
+  margin: 0;
   background: linear-gradient(120deg, var(--au-100), var(--au-300) 55%, var(--cy-200));
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
-  line-height: 1.2;
 }
 body main.ency .card span {
+  position: relative; z-index: 2;
   font-family: var(--ff-tech);
-  font-size: .78rem;
-  color: var(--obs-ink-soft);
-  line-height: 1.55;
+  font-size: .68rem;
+  letter-spacing: .04em;
+  line-height: 1.5;
+  color: var(--ink-soft);
 }
-
 .card-emblem-slot {
-  display: flex; align-items: center; margin-bottom: 6px;
+  position: relative; z-index: 2;
+  display: flex; align-items: center;
+  margin-bottom: auto;
 }
 
-/* ---- kv (key-value facts) ---- */
-body main.ency .kv {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 16px;
-  margin: 20px 0 32px;
-}
-body main.ency .kv div {
-  padding: 18px 20px;
-  border-radius: var(--r-sm);
-  background: linear-gradient(160deg, rgba(14,28,52,.78), rgba(4,9,19,.88));
-  border: 1px solid rgba(255,255,255,.05);
-  box-shadow: 0 16px 36px -20px rgba(0,0,0,.85);
-  transition: transform var(--t-fast) var(--e-out), border-color var(--t-fast) var(--e-out);
-}
-body main.ency .kv div:hover {
-  transform: translateY(-3px);
-  border-color: var(--hair-gold);
-}
-body main.ency .kv b {
-  display: block;
-  font-family: var(--ff-tech);
-  font-size: .64rem; font-weight: 700;
-  letter-spacing: .22em; text-transform: uppercase;
-  color: var(--cy-200);
-  margin-bottom: 8px;
-}
-body main.ency .kv span {
-  font-size: .94rem;
-  color: var(--obs-ink);
-  line-height: 1.55;
-  font-family: var(--ff-body);
-}
-
-/* ---- filters (link navigasi ensiklopedia) ---- */
+/* Filters — pill bar yang bisa di-swipe */
 .filters {
-  display: flex; flex-wrap: wrap; gap: 10px;
-  margin: 20px 0 36px;
+  display: flex;
+  gap: 8px;
+  margin: 18px 0 28px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: none;
 }
+.filters::-webkit-scrollbar { display: none; }
 .filters a {
+  flex: 0 0 auto;
   font-family: var(--ff-tech);
-  font-size: .76rem; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase;
-  color: var(--obs-ink-dim);
+  font-size: .7rem; font-weight: 800;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--ink-dim);
   text-decoration: none;
-  padding: 10px 18px;
+  padding: 9px 16px;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,.07);
   background: rgba(14,28,52,.5);
-  transition: all var(--t-fast) var(--e-out);
+  white-space: nowrap;
+  transition: all 220ms var(--e-out);
 }
 .filters a:hover,
 .filters a.active {
   color: var(--obs-0);
   background: linear-gradient(120deg, var(--au-200), var(--au-300));
   border-color: transparent;
-  box-shadow: 0 12px 26px -12px rgba(230,194,120,.6);
 }
 
-/* ---- tarot besar di halaman detail ---- */
-body main.ency .tarotbig {
-  position: relative;
-  max-width: 280px;
-  margin: 24px 0;
-  border-radius: 20px;
-  padding: 8px;
-  background: linear-gradient(140deg, var(--au-100), var(--au-300) 40%, var(--au-500) 70%, var(--au-100));
-  box-shadow:
-    0 40px 80px -28px rgba(0,0,0,.95),
-    0 0 50px -20px rgba(230,194,120,.4);
+/* kv — baris fakta */
+body main.ency .kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 18px 0 28px;
 }
-body main.ency .tarotbig img {
-  width: 100%;
+body main.ency .kv div {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(14,28,52,.78), rgba(4,9,19,.9));
+  border: 1px solid rgba(255,255,255,.06);
+  transition: transform 220ms var(--e-out), border-color 220ms var(--e-out);
+}
+body main.ency .kv div:hover { transform: translateY(-3px); border-color: var(--hair-g); }
+body main.ency .kv b {
   display: block;
-  border-radius: 14px;
+  font-family: var(--ff-tech);
+  font-size: .6rem; font-weight: 800;
+  letter-spacing: .24em; text-transform: uppercase;
+  color: var(--cy-200);
+  margin-bottom: 6px;
+}
+body main.ency .kv span {
+  font-family: var(--ff-body);
+  font-size: .92rem;
+  line-height: 1.55;
+  color: var(--ink);
 }
 
-/* .tcard — slot gambar kartu di halaman ensiklopedia tarot */
-.tcard {
-  position: relative;
-  display: inline-block;
-}
+/* Kartu tarot besar di halaman detail */
+body main.ency .tarotbig,
 .tcard img {
-  display: block;
-  border-radius: 14px;
-  box-shadow: 0 24px 56px -20px rgba(0,0,0,.9);
-  transition: transform var(--t-med) var(--e-out), box-shadow var(--t-med) var(--e-out);
-}
-.tcard:hover img {
-  transform: translateY(-6px) scale(1.02);
-  box-shadow: 0 40px 70px -20px rgba(0,0,0,.96), 0 0 40px -16px rgba(230,194,120,.45);
-}
-
-/* model 3D stage di halaman ensiklopedia */
-.ency-model3d-stage--tarot {
-  width: min(300px, 100%);
-  height: 390px;
-  border-radius: var(--r-md);
-  overflow: hidden;
-  border: 1px solid var(--hair-gold);
-  background:
-    radial-gradient(circle at 50% 35%, rgba(230,194,120,.12), transparent 65%),
-    linear-gradient(160deg, var(--obs-2), var(--obs-0));
-  box-shadow: 0 36px 72px -30px rgba(0,0,0,.95), 0 0 46px -20px rgba(230,194,120,.35);
-}
-
-/* stage 3D slot kartu tarot besar */
-.tarot-stage-slot.stage3d-host {
-  max-width: 290px;
-  aspect-ratio: 5 / 7.2;
+  max-width: 280px;
+  width: 100%;
+  margin: 20px 0;
+  border: none;
   border-radius: 20px;
-  border: 1px solid var(--hair-gold);
-  background:
-    radial-gradient(circle at 50% 40%, rgba(230,194,120,.12), rgba(4,9,19,.88) 72%);
-  box-shadow: 0 28px 60px -24px rgba(0,0,0,.94), 0 0 36px -16px rgba(230,194,120,.35);
-  transition: border-color var(--t-med) var(--e-out), box-shadow var(--t-med) var(--e-out);
+  box-shadow: 0 40px 84px -30px rgba(0,0,0,.95), 0 0 46px -22px rgba(230,194,120,.4);
+  transition: transform 420ms var(--e-out);
 }
-.tarot-card.flipped .tarot-stage-slot.stage3d-host {
-  border-color: var(--cy-300);
-  box-shadow: 0 32px 66px -20px rgba(0,0,0,.95), 0 0 44px -12px rgba(43,228,220,.52);
-}
+body main.ency .tarotbig:hover,
+.tcard:hover img { transform: translateY(-6px) scale(1.02); }
+.tcard { position: relative; display: inline-block; }
 
-/* posisi pill (overlay di atas kartu terbuka) */
-.tarot-stage-pos-pill {
-  position: absolute;
-  top: 12px; left: 50%;
-  transform: translateX(-50%);
-  z-index: 4; pointer-events: none;
+.foot {
+  position: relative;
+  z-index: 10;
+  padding: 40px 20px 60px;
+  text-align: center;
+  font-family: var(--ff-tech);
+  font-size: .74rem;
+  color: var(--ink-soft);
+  border-top: 1px solid rgba(255,255,255,.05);
 }
+.foot p { max-width: 700px; margin: 0 auto; line-height: 1.7; }
 
 
 /* ============================================================
-   13 · REVEAL — animasi masuk saat scroll
+   14 · REVEAL + UTIL + SCROLLBAR
    ============================================================ */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 700ms var(--e-out),
-    transform 700ms var(--e-out);
+  transform: translateY(20px);
+  transition: opacity 620ms var(--e-out), transform 620ms var(--e-out);
   transition-delay: var(--d, 0ms);
 }
-.reveal.in {
-  opacity: 1;
-  transform: none;
+.reveal.in { opacity: 1; transform: none; }
+
+.hidden { display: none !important; }
+
+/* Lenis dinonaktifkan secara visual: feed memakai snap native */
+html.lenis, html.lenis body { height: 100%; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Scrollbar tipis emas untuk container internal (surat, drawer, numo) */
+.synthesis-text, .tarot-drawer, .numo-grid, body main.ency {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230,194,120,.35) transparent;
 }
-
-
-/* ============================================================
-   14 · SCROLLBAR KOSTUM — emas tipis di semua container
-   ============================================================ */
-* { scrollbar-width: thin; scrollbar-color: rgba(230,194,120,.35) transparent; }
-*::-webkit-scrollbar        { width: 8px; height: 8px; }
-*::-webkit-scrollbar-track  { background: transparent; }
-*::-webkit-scrollbar-thumb  {
+.synthesis-text::-webkit-scrollbar,
+.tarot-drawer::-webkit-scrollbar,
+.numo-grid::-webkit-scrollbar,
+body main.ency::-webkit-scrollbar { width: 5px; height: 5px; }
+.synthesis-text::-webkit-scrollbar-track,
+.tarot-drawer::-webkit-scrollbar-track,
+.numo-grid::-webkit-scrollbar-track,
+body main.ency::-webkit-scrollbar-track { background: transparent; }
+.synthesis-text::-webkit-scrollbar-thumb,
+.tarot-drawer::-webkit-scrollbar-thumb,
+.numo-grid::-webkit-scrollbar-thumb,
+body main.ency::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, rgba(230,194,120,.45), rgba(43,228,220,.25));
   border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-*::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--au-200), var(--cy-300));
-  background-clip: padding-box;
 }
 
 
 /* ============================================================
-   15 · RESPONSIVE
+   15 · RESPONSIF
    ============================================================ */
 
-/* ---- ≤1440px ---- */
-@media (max-width: 1440px) {
-  .hero-title { font-size: clamp(2.4rem, 6vw, 4.8rem); }
-  .tarot-row  { gap: 22px; }
-  .numo-grid  { gap: 18px; }
-}
-
-/* ---- ≤899px — kolom panel jadi 1, kartu tarot 1 kolom ---- */
-@media (max-width: 899px) {
-  .panel {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 28px 20px;
-  }
-  .panel-icon {
-    width: min(180px, 50vw);
-    margin: 0 auto;
-  }
-  .tarot-row {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    max-width: 420px;
-    margin: 0 auto;
-  }
-  .tarot-stage-slot { max-width: 260px; }
-  .numo-grid { grid-template-columns: 1fr; gap: 16px; }
-  .tarot-card.flipped .tarot-tafsir {
-    display: block !important;
-    overflow: visible !important;
-    max-height: none !important;
-  }
-}
-
-/* ---- ≤768px ---- */
-@media (max-width: 768px) {
-  .chapter { padding: 80px 0 60px; }
-  .chapter-hero { padding: 120px 0 80px; }
-  .hero-cards { display: none; }
-  .zodiac-wheel { width: min(600px, 100vw); opacity: .55; }
-  .hero-stack { padding: 16px; }
-  .surat { padding: 32px clamp(16px, 3vw, 28px); }
-  .surat::before { right: 20px; }
-  .surat::after  { right: 20px; }
-  .read-form { padding: 24px 18px; }
-  .chapter-nav { display: none; }
-  .chapter-head--row { flex-direction: column; align-items: flex-start; }
-  .tarot-drawer { padding: 16px 16px; }
-  .tarot-drawer-title { font-size: 1.1rem; }
-  .tarot-tafsir { font-size: .94rem; }
-  body main.ency { padding: 110px 16px 72px; }
-}
-
-/* ---- ≤560px — grid ensiklopedia 2 kolom WAJIB ---- */
-@media (max-width: 560px) {
-  body main.ency .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  body main.ency .card { padding: 16px 14px; border-radius: var(--r-sm); }
-  body main.ency .card b { font-size: 1.08rem; }
-  body main.ency .card span { font-size: .72rem; }
-  body main.ency h1 { font-size: clamp(2rem, 7vw, 2.8rem); }
-  .numo-grid { grid-template-columns: 1fr; }
-  .end-actions { flex-direction: column; align-items: center; }
-  .hero-title { font-size: clamp(2.2rem, 10vw, 3.2rem); }
-  .tarot-row { max-width: 340px; }
-  .tarot-stage-slot { max-width: 220px; }
-}
-
-/* ---- ≤375px — ponsel sempit ---- */
+/* ---- ≤375px: ponsel sempit ---- */
 @media (max-width: 375px) {
-  .chapter { padding: 64px 0 48px; }
-  .chapter-hero { padding: 100px 0 60px; }
-  .panel { padding: 22px 14px; gap: 18px; }
-  .panel-icon { width: min(140px, 44vw); }
-  .tarot-drawer { padding: 14px 12px; }
-  .tarot-drawer-title { font-size: 1rem; }
+  :root { --nav-h: 60px; --top-h: 50px; }
+  .chapter { padding: calc(var(--top-h) + 14px) 16px calc(var(--nav-h) + 18px); }
+  .nav-dot { font-size: .62rem; letter-spacing: .08em; }
+  .chapter-nav { padding: 6px 7px; gap: 2px; }
+  .hero-title { font-size: 2.5rem; }
+  .hero-copy { font-size: .9rem; }
+  .read-form { padding: 16px 14px 14px; border-radius: 24px 24px 18px 18px; }
+  .form-fields { grid-template-columns: 1fr; gap: 8px; }
+  .panel-icon { width: min(36vh, 180px); height: min(36vh, 180px); font-size: 2.2rem; }
+  .panel h3 { font-size: 1.6rem; }
+  .panel-copy, .panel p { font-size: .9rem; }
+  .numo-card { grid-template-columns: 68px 1fr; gap: 12px; padding: 14px 6px 14px 2px; }
+  .numo-num { font-size: 2.6rem; }
+  .numo-txt { font-size: .85rem; }
+  .name-tarot-frame { width: min(36vh, 180px); }
+  .tarot-stage-slot, .tarot-stage-slot.stage3d-host { max-width: min(38vh, 190px); }
+  .tarot-card { padding: 0 14px; }
+  .tarot-drawer { padding: 14px 14px 12px; }
   .tarot-tafsir { font-size: .9rem; line-height: 1.72; }
-  .numo-num { font-size: 2.4rem; }
-  .numo-card { padding: 20px 16px; }
-  .hero-title { font-size: 2rem; }
-  .read-form { padding: 20px 14px; border-radius: var(--r-md); }
-  .surat { padding: 24px 14px; }
-  .chapter::before { font-size: 8rem; }
-  body main.ency .kv { grid-template-columns: 1fr; }
-  .filters { gap: 8px; }
-  .filters a { font-size: .7rem; padding: 8px 14px; }
+  .end-copy { font-size: .86rem; }
+  body main.ency { padding: calc(var(--top-h) + 36px) 14px 70px; }
   body main.ency .grid { gap: 10px; }
+  body main.ency .card { padding: 12px 12px 14px; border-radius: 18px; }
+  body main.ency .card b { font-size: 1.02rem; }
+  body main.ency .card span { font-size: .62rem; }
+}
+
+/* ---- ≤560px: grid ensiklopedia 2 kolom (wajib) ---- */
+@media (max-width: 560px) {
+  body main.ency .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+
+/* ---- 561–899px: tablet kecil, grid tetap 2 kolom ---- */
+@media (min-width: 561px) and (max-width: 899px) {
+  body main.ency .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+
+/* ---- ≤768px: mode HP penuh ---- */
+@media (max-width: 768px) {
+  .topbar { width: calc(100% - 20px); }
+  .chapter-nav { width: calc(100% - 20px); }
+  .hero-cards { opacity: .6; }
+  .zodiac-wheel { width: min(150vw, 150vh); opacity: .55; }
+  #ch8 .chapter-head--row { padding: 0 16px; }
+  .panel--bridge { margin: 10px 16px 0; }
+  .tarot-drawer { max-width: none; }
+}
+
+/* ---- ≥769px: tablet besar & desktop ---- */
+@media (min-width: 769px) {
+  .chapter { padding: calc(var(--top-h) + 36px) 40px calc(var(--nav-h) + 30px); }
+  .hero-stack { padding-top: calc(var(--top-h) + 56px); }
+  .read-form { bottom: calc(var(--nav-h) + 32px); }
+
+  /* Panel: medali + teks berdampingan tapi tetap komposisi baru
+     (medali besar di kiri atas, teks rata kiri) */
+  .panel { max-width: 860px; }
+  .panel-icon { width: 280px; height: 280px; }
+  .panel h3 { font-size: 3rem; }
+
+  /* Tarot: tampilkan 3 slide sekaligus, snap tetap aktif */
+  .tarot-card { flex: 0 0 33.3333%; padding: 0 12px; }
+  .tarot-row { padding: 0 8px; }
+  .tarot-drawer { border-radius: 22px; border-bottom: 1px solid rgba(255,255,255,.07); }
+
+  /* Numerologi: baris jadi lebih lapang */
+  .numo-card { grid-template-columns: 150px 1fr; padding: 22px 12px; }
+  .numo-num { font-size: 4.2rem; }
+
+  .end-actions { flex-direction: row; justify-content: center; max-width: none; }
+  .end-actions .btn-gold, .end-actions .btn-ghost { width: auto; }
+}
+
+/* ---- ≥900px: grid ensiklopedia 3 kolom (wajib) ---- */
+@media (min-width: 900px) {
+  body main.ency .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+}
+
+/* ---- ≥1440px: layar besar ---- */
+@media (min-width: 1440px) {
+  .chapter { padding-left: 64px; padding-right: 64px; }
+  .hero-title { font-size: 6rem; }
+  .panel { max-width: 980px; }
+  .panel-icon { width: 320px; height: 320px; }
+  .tarot-stage-slot, .tarot-stage-slot.stage3d-host { max-width: 280px; }
+  .numo-grid, .panel--subtle { max-width: 880px; }
+  body main.ency { max-width: 1240px; }
+  body main.ency .grid { gap: 24px; }
 }
 
 
@@ -1897,16 +2016,15 @@ body main.ency .tarotbig img {
    16 · PREFERS-REDUCED-MOTION
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .reveal.in {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+  main#main { scroll-behavior: auto; }
+  .tarot-row { scroll-behavior: auto; }
+
+  .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
+
   .zodiac-wheel,
   .brand-star,
   .aurora,
-  .hc-1, .hc-2, .hc-3,
+  .hc-1, .hc-2,
   .panel-icon,
   .panel-icon::before,
   .panel-icon::after,
@@ -1914,28 +2032,18 @@ body main.ency .tarotbig img {
   .name-tarot-frame,
   .tarot-inner,
   .tarot-pedestal-aura,
-  .numo-card,
   .surat-bar-dots i,
   .chip-pulse,
   .sys-dot,
   .gold-grad,
-  .read-form::before,
-  .numo-card::before,
+  .numo-card,
+  .tarot-drawer,
   body main.ency .card {
     animation: none !important;
     transition: none !important;
   }
   .tarot-card.flipped .tarot-inner { transform: rotateY(180deg); }
+  .tarot-drawer { transform: none; opacity: 1; }
+  .tarot-card.flipped .tarot-tafsir { animation: none; }
+  .btn-gold::before { display: none; }
 }
-
-
-/* ============================================================
-   17 · UTILITAS
-   ============================================================ */
-.hidden { display: none !important; }
-
-/* Lenis */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-stopped { overflow: hidden; }
